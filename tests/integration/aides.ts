@@ -1,4 +1,5 @@
-import { getPayload, type Migration, type Payload } from 'payload'
+import { readFileSync } from 'node:fs'
+import { getPayload, type File, type Migration, type Payload } from 'payload'
 import { afterAll } from 'vitest'
 import { migrations } from '@/migrations'
 import type { Role } from '@/contenu/acces'
@@ -35,4 +36,11 @@ export async function creerEquipe(payload: Payload): Promise<Record<Role, Membre
     gerant: await creerMembre(payload, 'gerant'),
     accueil: await creerMembre(payload, 'accueil'),
   }
+}
+
+/** Une photo de `tests/images`, telle que Payload la reçoit d'un navigateur. */
+export function photo(fichier: string, name = fichier): File {
+  const data = readFileSync(`tests/images/${fichier}`)
+  const mimetype = fichier.endsWith('.png') ? 'image/png' : 'image/jpeg'
+  return { data, name, mimetype, size: data.length }
 }

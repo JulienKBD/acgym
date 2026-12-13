@@ -16,6 +16,7 @@ import { Cours, Fermetures, TypesCours } from './collections/Planning'
 import { Utilisateurs } from './collections/Utilisateurs'
 import { editeur } from './editeur'
 import { journalJson } from './journal'
+import { rafraichirLeSite } from './rafraichir'
 import { Accueil } from './reglages/Accueil'
 import { BandeauPromo } from './reglages/BandeauPromo'
 import { CreneauxEssai } from './reglages/CreneauxEssai'
@@ -68,5 +69,5 @@ export const construireConfig = ({ D1, R2 }: Liaisons) =>
       push: false,
     }),
     typescript: { outputFile: path.join(src, 'payload-types.ts') },
-    plugins: [r2Storage({ bucket: R2, collections: { medias: true } })],
+    plugins: [r2Storage({ bucket: R2, collections: { medias: true } }), rafraichirLeSite],
   })

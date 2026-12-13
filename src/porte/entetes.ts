@@ -88,6 +88,9 @@ export const CSP_FERMEE = csp({ 'default-src': AUCUN, 'frame-ancestors': AUCUN }
 /** Le cache de Cloudflare garde 2 heures une réponse sans consigne : on en donne toujours une. */
 export const JAMAIS_EN_CACHE = 'private, no-store'
 
+/** Sert à marquer toutes les pages publiques comme périmées, d'un coup (`src/cache.ts`). */
+export const ETIQUETTE_PAGES = 'site'
+
 export type Habillage = {
   csp: string
   /** Consigne pour le cache de Cloudflare. Sans elle, la réponse n'est gardée nulle part. */
@@ -112,7 +115,7 @@ export function habiller(
     entetes.delete('Set-Cookie')
     entetes.delete('Vary')
     entetes.set('Cloudflare-CDN-Cache-Control', cachePublic)
-    entetes.set('Cache-Tag', 'site')
+    entetes.set('Cache-Tag', ETIQUETTE_PAGES)
     entetes.set('Cache-Control', cacheNavigateur ?? 'public, max-age=0')
   } else {
     entetes.set('Cache-Control', cacheNavigateur ?? JAMAIS_EN_CACHE)
