@@ -23,6 +23,7 @@
     "format": "prettier --check .",
     "format:corriger": "prettier --write .",
     "test": "vitest run",
+    "e2e": "playwright test",
     "verifier": "pnpm types && pnpm lint && pnpm format && pnpm test"
   },
   "dependencies": {

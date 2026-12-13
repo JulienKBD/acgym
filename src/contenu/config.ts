@@ -19,6 +19,8 @@ export const construireConfig = ({ D1, R2 }: Liaisons) =>
       user: Utilisateurs.slug,
       // Un thème fixe évite le script en ligne que Payload ajoute pour deviner celui du visiteur.
       theme: 'light',
+      // Le réglage d'origine envoie une empreinte de l'email de chaque employé à gravatar.com.
+      avatar: 'default',
       importMap: { baseDir: src },
       meta: { titleSuffix: ' · AC GYM' },
     },
