@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { formaterPrix, UNITES } from '@/lib/prix'
+import { difference, formaterPrix, UNITES } from '@/lib/prix'
 import { afficherTelephone, lireTelephone } from '@/lib/telephone'
 import {
   afficherDate,
@@ -21,6 +21,12 @@ describe('prix', () => {
     [1234.5, '1 234,50 €'],
   ])('%d s’affiche « %s »', (prix, attendu) => {
     expect(formaterPrix(prix)).toBe(attendu)
+  })
+
+  test('l’écart entre deux prix tombe juste, au centime', () => {
+    expect(difference(49.9, 39.9)).toBe(10)
+    expect(difference(39.9, 34.9)).toBe(5)
+    expect(difference(20.3, 20.1)).toBe(0.2)
   })
 
   test('chaque unité a son libellé', () => {

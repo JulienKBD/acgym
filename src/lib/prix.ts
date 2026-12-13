@@ -20,3 +20,6 @@ export const UNITES = {
 } as const
 
 export type Unite = keyof typeof UNITES
+
+/** 49,90 − 39,90 = 10, et pas 9,999999. */
+export const difference = (plus: number, moins: number) => Math.round((plus - moins) * 100) / 100

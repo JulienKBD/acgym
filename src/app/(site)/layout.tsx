@@ -1,11 +1,14 @@
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 import { preparerOuverture } from '../../lib/ouverture'
+import { promoDuJour } from '../../lib/promo'
+import { jourReunion } from '../../lib/temps'
 import manifeste from '../../navigateur/manifeste.json'
 import { BarreMobile } from '../../site/composants/BarreMobile'
 import { EnTete } from '../../site/composants/EnTete'
 import { NoteApercu } from '../../site/composants/NoteApercu'
 import { PiedDePage } from '../../site/composants/PiedDePage'
+import { Promo } from '../../site/composants/Promo'
 import { contenuDuSite } from '../../site/contenu'
 import { anton, inter } from '../../site/polices'
 import '../../site/styles.css'
@@ -36,7 +39,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function Gabarit({ children }: { children: ReactNode }) {
   const site = await contenuDuSite()
-  const [club, fermetures] = await Promise.all([site.club(), site.fermetures()])
+  const [club, fermetures, promo] = await Promise.all([
+    site.club(),
+    site.fermetures(),
+    site.promo(),
+  ])
   const ouverture = preparerOuverture(club.horaires ?? [], fermetures)
 
   return (
@@ -46,6 +53,7 @@ export default async function Gabarit({ children }: { children: ReactNode }) {
           Aller au contenu
         </a>
         <NoteApercu apercu={site.apercu} />
+        <Promo promo={promoDuJour(promo, jourReunion(new Date()))} />
         <EnTete />
         <main id="contenu">{children}</main>
         <PiedDePage club={club} />

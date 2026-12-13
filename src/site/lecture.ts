@@ -45,8 +45,9 @@ export async function ouvrirLecture(payload: Payload, entetes: Headers) {
     ),
     seo: uneFois((): Promise<Partial<Seo>> => payload.findGlobal({ slug: 'seo', ...droits })),
 
-    formules: async (): Promise<Formule[]> =>
+    formules: uneFois(async (): Promise<Formule[]> =>
       complets((await payload.find({ collection: 'formules', ...liste })).docs, 'nom', 'prix'),
+    ),
 
     avis: async ({ accueil = false } = {}): Promise<Avis[]> => {
       const { docs } = await payload.find({

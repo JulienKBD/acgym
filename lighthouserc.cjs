@@ -3,7 +3,7 @@ const { tmpdir } = require('node:os')
 const path = require('node:path')
 
 const ADRESSE = 'http://localhost:8787'
-const PAGES = ['/']
+const PAGES = ['/', '/formules']
 
 // Sous WSL, Lighthouse créerait ici même un dossier « C:\… » pour le profil du navigateur.
 const profil = mkdtempSync(path.join(tmpdir(), 'lighthouse-'))

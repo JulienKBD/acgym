@@ -1,6 +1,6 @@
 /** Chargé sur toutes les pages. Sans lui, le site marche : il n'ajoute que l'heure qu'il est. */
 import { direEtat, etat, heuresAllumees, type Ouverture } from '../lib/ouverture'
-import { afficherMoment } from '../lib/temps'
+import { afficherMoment, jourReunion } from '../lib/temps'
 
 const tous = <Element extends HTMLElement>(selecteur: string) =>
   document.querySelectorAll<Element>(selecteur)
@@ -32,12 +32,19 @@ function afficherLHeure(ouverture: Ouverture) {
   }
 }
 
-const { ouverture } = document.body.dataset
-if (ouverture) {
-  const horaires = JSON.parse(ouverture) as Ouverture
-  afficherLHeure(horaires)
-  setInterval(() => afficherLHeure(horaires), 20_000)
+/** La page vient du cache : elle peut encore montrer une promo finie hier soir. */
+function retirerLaPromoFinie() {
+  const promo = document.querySelector<HTMLElement>('[data-dernier-jour]')
+  if (promo && jourReunion(new Date()) > promo.dataset.dernierJour!) promo.remove()
 }
+
+const horaires = JSON.parse(document.body.dataset.ouverture!) as Ouverture
+function actualiser() {
+  afficherLHeure(horaires)
+  retirerLaPromoFinie()
+}
+actualiser()
+setInterval(actualiser, 20_000)
 
 /** Le menu du téléphone se ferme avec Échap, ou en touchant ailleurs. */
 const menu = document.querySelector<HTMLDetailsElement>('details[data-menu]')

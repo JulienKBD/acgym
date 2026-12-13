@@ -1,10 +1,10 @@
-import { resumerHoraires, type Ouverture } from '../../lib/ouverture'
+import type { Ouverture } from '../../lib/ouverture'
 import type { Accueil, InfosClub } from '../../payload-types'
 import { Bouton, BoutonEssai } from '../composants/Bouton'
+import { HeuresDuClub } from '../composants/HeuresDuClub'
 import { Etoile } from '../composants/Icones'
 import { estAffichable, Photo } from '../composants/Photo'
 import { Volt } from '../composants/Section'
-import { Tubes } from '../composants/Tubes'
 
 type Club = Partial<InfosClub>
 type Props = { accueil: Partial<Accueil>; club: Club; ouverture: Ouverture }
@@ -33,9 +33,6 @@ function Confiance({ club: { noteGoogle, nombreAvis, lienAvis, ville } }: { club
 
 export function Haut({ accueil, club, ouverture }: Props) {
   const { titre, titreAccent, sousTitre, photo } = accueil
-  const horaires = resumerHoraires(club.horaires ?? [])
-    .map(({ jours, heures }) => `${jours}, ${heures}`)
-    .join('. ')
 
   return (
     <section aria-labelledby="titre-page" className="relative isolate overflow-hidden">
@@ -73,14 +70,7 @@ export function Haut({ accueil, club, ouverture }: Props) {
           </div>
         </div>
 
-        {horaires && (
-          <div className="mt-3 sm:mt-6 md:mt-8">
-            <Tubes ouverture={ouverture} />
-            <p data-etat suppressHydrationWarning className="mt-1 text-[0.9375rem] font-medium">
-              {`${horaires}.`}
-            </p>
-          </div>
-        )}
+        <HeuresDuClub club={club} ouverture={ouverture} className="mt-3 sm:mt-6 md:mt-8" />
       </div>
     </section>
   )
