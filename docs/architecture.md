@@ -5,10 +5,10 @@ Pour le développeur qui reprend ce dépôt. Le **quoi** est dans [le cahier des
 ## En une image
 
 ```
-Visiteur ──► Cache Cloudflare ──(absent ou vidé)──► Porte d'entrée ──► Next.js + Payload ──► D1 (données)
+Visiteur ──► Cache Cloudflare ─(absent ou périmé)─► Porte d'entrée ──► Next.js + Payload ──► D1 (données)
                   ▲                                  src/porte/          src/app, src/contenu    R2 (images)
                   │                                      │
-                  └──── vidé à chaque publication ◄──────┘◄── l'équipe publie depuis /admin
+                  └── rafraîchi à chaque publication ◄───┘◄── l'équipe publie depuis /admin
 ```
 
 Un seul Worker Cloudflare porte tout : le site public, l'admin Payload et les tâches planifiées.
@@ -17,17 +17,21 @@ Un seul Worker Cloudflare porte tout : le site public, l'admin Payload et les t�
 
 ### 1. Les pages sont rendues à la demande, puis servies depuis le cache Cloudflare
 
-Next.js fabrique une page au premier passage. Cloudflare la garde et la sert ensuite sans réveiller le Worker. Publier un contenu vide ce cache.
+Next.js fabrique une page au premier passage. Cloudflare la garde et la sert ensuite sans réveiller le Worker. Publier un contenu fait recalculer les pages à la visite suivante.
 
 - **Pourquoi pas la génération au build (SSG/ISR) ?** Elle oblige le build à lire la base : en local, les processus de build se bloquent entre eux (`SQLITE_BUSY`), et en production il faudrait donner à la CI un accès à la base. Elle ajoute aussi deux caches à invalider dans le bon ordre. Ici, **le build ne touche jamais la base**, et il n'y a qu'un cache.
-- **Filet de sécurité :** une page en cache est rafraîchie en arrière-plan au bout de 60 secondes (`stale-while-revalidate`). Même si la purge échoue, le site se corrige tout seul.
+- **Filet de sécurité :** une page en cache est rafraîchie en arrière-plan au bout de 60 secondes (`stale-while-revalidate`). Même si le signal de publication se perd, le site se corrige tout seul.
+- **En cas de panne,** Cloudflare continue de servir la dernière version connue. C'est pour cela qu'une publication marque les pages comme périmées (`ctx.cache.invalidate`) au lieu de les effacer (`purge`).
 - **À retenir :** en local et en CI, ce cache n'existe pas. Il se teste sur un déploiement d'aperçu (en-tête `Cf-Cache-Status`).
 
 ### 2. Tout est interdit de cache, sauf ce qui est explicitement public
 
 Le cache de Cloudflare ignore les cookies, et garde 2 heures toute réponse **sans** en-tête `Cache-Control`. Or l'API de Payload n'en envoie pas. Sans précaution, une liste de demandes d'essai lue par un employé pourrait être servie au visiteur suivant.
 
-La porte d'entrée pose donc `private, no-store` sur toutes les réponses, et n'ouvre le cache que pour les pages HTML publiques et les images. Cette règle est testée : **ne jamais la contourner.**
+La porte d'entrée pose donc `private, no-store` sur toutes les réponses, et n'ouvre le cache que pour les pages publiques et les images. Cette règle est testée : **ne jamais la contourner.** Elle a deux compléments :
+
+- **Une page publique ne dépend que de son adresse.** Le moteur ne reçoit ni cookie, ni langue, ni paramètre (`?utm_source=…`). Rien de personnel ne peut donc entrer dans le cache.
+- **Seule l'adresse officielle (`URL_SITE`) remplit le cache.** Il ignore le nom de domaine : sans cela, une page « cachée à Google » demandée par l'adresse technique serait ensuite servie sur `acgym.re`.
 
 ### 3. Les pages publiques sont livrées sans React côté navigateur
 
@@ -39,7 +43,7 @@ Le moteur client de Next.js pèse à lui seul 134 Ko compressés, pour un budget
 
 ### 4. Sécurité des scripts (CSP)
 
-- **Pages publiques :** aucun script en ligne n'est autorisé, seulement nos fichiers, Turnstile et les statistiques Cloudflare. C'est plus strict que les empreintes prévues au départ, rendues inutiles par la décision 3.
+- **Pages publiques :** aucun script en ligne n'est autorisé, seulement nos fichiers et Turnstile. C'est plus strict que les empreintes prévues au départ, rendues inutiles par la décision 3. Les styles en ligne sont autorisés un par un, par leur empreinte. **L'attribut `style="…"` est donc bloqué** : utiliser une classe.
 - **Admin :** un nonce par requête, que Next.js applique à ses propres scripts. Le thème est fixé (`admin.theme`) pour que Payload n'ajoute pas de script en ligne.
 
 ### 5. Les images sont redimensionnées par Cloudflare Images, une seule fois
@@ -53,17 +57,24 @@ Le moteur client de Next.js pèse à lui seul 134 Ko compressés, pour un budget
 
 Cloudflare Access (code par email) filtre `/admin` et `/api`, puis Payload demande un mot de passe. La porte d'entrée revérifie elle-même le jeton d'Access. Si Access n'est pas configuré en production, **l'admin refuse tout le monde** plutôt que de s'ouvrir.
 
-### 7. Versions
+- Cloudflare propose `ctx.access` pour éviter de vérifier le jeton. Il ne marche pas ici : il reste vide quand un Worker sert aussi des fichiers statiques.
+- Les formulaires des visiteurs passent par `/actions/`, jamais par `/api/`. Access n'a ainsi que deux chemins à protéger.
+
+### 7. Le Worker tourne à côté de la base, pas à côté du visiteur
+
+La base D1 est en Europe (données personnelles), à environ 200 ms de La Réunion. Une page fait plusieurs lectures : les enchaîner depuis Saint-Denis coûterait une seconde. `placement` fait donc tourner le Worker à Paris. Les visiteurs, eux, sont servis par le cache le plus proche.
+
+### 8. Versions
 
 Payload est en version 3, sur la branche `3.x` du template officiel (la branche principale est passée à la version 4, encore en bêta). OpenNext doit être en 1.21 au minimum : les versions précédentes plantent avec Next.js 16.4.
 
 ## Où trouver quoi
 
-| Dossier              | Contenu                                                                              |
-| -------------------- | ------------------------------------------------------------------------------------ |
-| `src/porte/`         | Porte d'entrée : sécurité, cache, accès à l'admin, tâches planifiées                 |
-| `src/contenu/`       | Modèle de contenu Payload : collections, réglages, rôles                             |
-| `src/app/(site)/`    | Pages publiques                                                                      |
-| `src/app/(payload)/` | Admin et API de Payload (fichiers générés, ne pas modifier)                          |
-| `src/navigateur/`    | Petits scripts envoyés au navigateur                                                 |
-| `tests/`             | `unitaires`, `integration` (rôles, hooks), `porte` (moteur réel), `e2e` (navigateur) |
+| Dossier              | Contenu                                                                                          |
+| -------------------- | ------------------------------------------------------------------------------------------------ |
+| `src/porte/`         | Porte d'entrée : sécurité, cache, accès à l'admin, tâches planifiées. Commencer par `requete.ts` |
+| `src/contenu/`       | Modèle de contenu Payload : collections, réglages, rôles                                         |
+| `src/app/(site)/`    | Pages publiques                                                                                  |
+| `src/app/(payload)/` | Admin et API de Payload (fichiers générés, ne pas modifier)                                      |
+| `src/navigateur/`    | Petits scripts envoyés au navigateur                                                             |
+| `tests/`             | `unitaires`, `integration` (rôles, hooks), `porte` (moteur réel), `e2e` (navigateur)             |

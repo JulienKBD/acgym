@@ -1,7 +1,8 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "acgym",
-  "main": ".open-next/worker.js",
+  "main": "src/porte/index.ts",
+  "alias": { "moteur-next": "./.open-next/worker.js" },
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
@@ -16,6 +17,17 @@
   ],
   "r2_buckets": [{ "binding": "R2", "bucket_name": "acgym-medias" }],
 
+  "vars": {
+    // Adresse officielle, sans barre finale. Vide : le site reste caché à Google.
+    "URL_SITE": "",
+    // Cloudflare Access. Vide : le back-office reste fermé, sauf en local.
+    "ACCESS_EQUIPE": "",
+    "ACCESS_AUDIENCE": "",
+  },
   "secrets": { "required": ["PAYLOAD_SECRET"] },
+  // Cache placé devant le Worker : docs/architecture.md, décisions 1 et 2.
+  "cache": { "enabled": true },
+  // Le Worker tourne en Europe, à côté de la base : une page fait plusieurs allers-retours avec elle.
+  "placement": { "region": "aws:eu-west-3" },
   "observability": { "enabled": true },
 }

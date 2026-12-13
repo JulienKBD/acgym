@@ -23,6 +23,8 @@ const reglages = [
     rules: {
       // App Router : il n'y a pas de dossier pages/.
       '@next/next/no-html-link-for-pages': 'off',
+      // Un Worker s'écrit « export default { fetch } ».
+      'import/no-anonymous-default-export': 'off',
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/no-unused-vars': [
         'error',
