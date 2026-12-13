@@ -1,3 +1,5 @@
+import { enAdresse } from '../lib/texte'
+
 /**
  * Adresses des photos : /images/<largeur>/<version>/<fichier>.<format>
  *
@@ -35,18 +37,8 @@ export function lireAdresse(segments: {
   return { largeur, version, fichier, format: format as Format }
 }
 
-/** « Salle Été (1).JPG » → « salle-ete-1.jpg » : lisible par Google, sans surprise dans une adresse. */
+/** « Salle Été (1).JPG » → « salle-ete-1.jpg ». */
 export function nomPropre(nom: string): string {
-  const simple = nom
-    .toLowerCase()
-    .replaceAll('œ', 'oe')
-    .replaceAll('æ', 'ae')
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-  const [, base = simple, extension = ''] = /^(.*)(\.[a-z0-9]+)$/.exec(simple) ?? []
-  const propre = base
-    .replace(/[^a-z0-9]+/g, '-')
-    .slice(0, 80)
-    .replace(/^-+|-+$/g, '')
-  return (propre || 'photo') + extension
+  const [, base = nom, extension = ''] = /^(.*)(\.[a-z0-9]+)$/i.exec(nom) ?? []
+  return (enAdresse(base) || 'photo') + extension.toLowerCase()
 }
