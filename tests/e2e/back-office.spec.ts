@@ -52,7 +52,7 @@ test('le gérant change un prix et le publie', async ({ page }) => {
   const prix = page.getByRole('spinbutton', { name: 'Prix en euros' })
   await expect(prix).toHaveValue('25')
   await prix.fill('27.5')
-  await page.getByRole('button', { name: 'Publier les modifications' }).click()
+  await page.getByRole('button', { name: 'Publier', exact: true }).click()
   await expect(page.getByText('mis à jour avec succès').first()).toBeVisible()
 
   await page.goto('/admin/collections/formules')

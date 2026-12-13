@@ -45,6 +45,11 @@ export const LIBELLES = {
   fields: {
     chooseFromExisting: 'Choisir dans la liste',
   },
+  // Courts, pour que « Publier » reste visible sur un téléphone.
+  version: {
+    publishChanges: 'Publier',
+    saveDraft: 'Garder en brouillon',
+  },
 }
 
 /** Le logo du club à la place de celui de Payload. */

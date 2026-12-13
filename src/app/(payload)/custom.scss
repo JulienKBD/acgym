@@ -1,0 +1,6 @@
+/* Sur un téléphone, la barre ne montre pas tous les boutons : « Publier » passe avant « Aperçu ». */
+@media (max-width: 1024px) {
+  .bouton-apercu {
+    order: 1;
+  }
+}
