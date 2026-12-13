@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, seConnecter, test, verifierAccessibilite } from './aides'
+import { attendreSansDefiler, expect, seConnecter, test, verifierAccessibilite } from './aides'
 
 const prixDe = (page: Page, formule: string) =>
   page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: formule }) })
@@ -25,6 +25,12 @@ test('les vrais prix du club, avec leurs conditions', async ({ page }) => {
   await expect(prixDe(page, 'Week Pass')).toContainText('25 €/ semaine')
   await expect(prixDe(page, 'Day Pass')).toContainText('10 €/ séance')
   await expect(page.getByText('À payer une seule fois avec un abonnement.')).toBeVisible()
+
+  // Dans Google aussi, le prix le plus bas est annoncé avec sa condition.
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    'content',
+    /à partir de 34,90\s€ par mois avec parrainage\./,
+  )
 })
 
 test('est accessible', async ({ page }) => {
@@ -75,7 +81,7 @@ test('le gérant change un prix : il le voit en aperçu, puis tout le monde le v
 })
 
 test('le bandeau promo suit ses dates', async ({ page }) => {
-  const texte = 'Frais d’inscription offerts cette semaine'
+  const texte = 'Frais d’inscription offerts jusqu’à dimanche avec l’abonnement annuel'
   const bandeau = page.getByRole('complementary', { name: 'En ce moment' })
   const jour = (decalage: number) =>
     new Date(Date.now() + 4 * 3_600_000 + decalage * 86_400_000).toISOString().slice(0, 10)
@@ -94,6 +100,12 @@ test('le bandeau promo suit ses dates', async ({ page }) => {
   await regler({ actif: true, debut: `${jour(-3)}T12:00:00.000Z`, fin: `${jour(0)}T12:00:00.000Z` })
   await attendre(page, '/', () => expect(bandeau).toBeVisible({ timeout: 1000 }))
   await expect(bandeau.getByRole('link', { name: texte })).toHaveAttribute('href', '/formules')
+  await attendreSansDefiler(
+    page,
+    page
+      .getByRole('region', { name: 'Entraîne-toi' })
+      .getByRole('link', { name: 'Réserver mon essai gratuit' }),
+  )
   await verifierAccessibilite(page)
 
   // La page gardée en cache la montre encore demain matin : le navigateur la retire.

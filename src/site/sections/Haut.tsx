@@ -12,7 +12,11 @@ type Props = { accueil: Partial<Accueil>; club: Club; ouverture: Ouverture }
 /** La note Google, dès que le club l'a remplie. Sinon, où est la salle. */
 function Confiance({ club: { noteGoogle, nombreAvis, lienAvis, ville } }: { club: Club }) {
   if (!noteGoogle || !nombreAvis) {
-    return <p className="font-medium">Salle de sport à {ville ?? 'L’Étang-Salé'}, La Réunion</p>
+    return (
+      <p className="font-medium max-sm:text-[0.9375rem]">
+        Salle de sport à {ville ?? 'L’Étang-Salé'}, La Réunion
+      </p>
+    )
   }
   const note = (
     <>
@@ -43,10 +47,11 @@ export function Haut({ accueil, club, ouverture }: Props) {
         <div className="fondu-haut absolute inset-0 z-10" />
       </div>
 
-      <div className="contenu flex min-h-[calc(100svh-8.5rem)] flex-col justify-end pt-28 pb-6 md:min-h-[min(calc(100svh-5rem),54rem)] md:pt-6 md:pb-8">
+      {/* Sur un petit téléphone, la photo cède sa place : le bouton doit se voir sans défiler. */}
+      <div className="contenu flex min-h-[calc(100svh-var(--au-dessus)-4.5rem)] flex-col justify-end pt-[clamp(0.75rem,100svh-var(--au-dessus)-27rem,7rem)] pb-6 md:min-h-[min(calc(100svh-var(--au-dessus)),54rem)] md:pt-6 md:pb-8">
         <div className="sur-photo max-w-3xl md:my-auto">
           <Confiance club={club} />
-          <h1 id="titre-page" className="mt-2 text-geant md:mt-4">
+          <h1 id="titre-page" className="mt-2 text-geant md:mt-3">
             {titre ?? 'Ta salle de sport à L’Étang-Salé'}
             {titreAccent && (
               <>
@@ -58,7 +63,7 @@ export function Haut({ accueil, club, ouverture }: Props) {
             )}
           </h1>
           {sousTitre && <p className="mt-4 max-w-xl text-clair md:text-lg">{sousTitre}</p>}
-          <div className="mt-5 flex flex-wrap items-center gap-x-3 sm:gap-y-3 md:mt-8">
+          <div className="mt-5 flex flex-wrap items-center gap-x-3 sm:gap-y-3 md:mt-6">
             <BoutonEssai emplacement="haut-de-page" />
             <Bouton
               href="/formules"

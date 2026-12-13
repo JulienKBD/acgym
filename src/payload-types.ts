@@ -873,6 +873,9 @@ export interface Accueil {
   id: number;
   titre: string;
   titreAccent?: string | null;
+  /**
+   * Une phrase courte. Plus longue, elle pousserait le bouton d’essai hors de l’écran d’un téléphone.
+   */
   sousTitre?: string | null;
   /**
    * Affichée en noir et blanc, derrière le titre.

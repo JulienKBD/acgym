@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { test as base, expect, type Page } from '@playwright/test'
+import { test as base, expect, type Locator, type Page } from '@playwright/test'
 import { COMPTES } from './reglages'
 
 export { expect }
@@ -37,6 +37,15 @@ export async function verifierAccessibilite(page: Page) {
   expect(
     violations.map(({ id, help, nodes }) => `${id} : ${help} → ${nodes.map((n) => n.target)}`),
   ).toEqual([])
+}
+
+/** Entier à l'écran, sans défiler, et pas caché sous la barre du téléphone. */
+export async function attendreSansDefiler(page: Page, element: Locator) {
+  await expect(element).toBeInViewport({ ratio: 1 })
+  const { y, height } = (await element.boundingBox())!
+  // `null` sur un ordinateur, où la barre n'est pas affichée.
+  const barre = await page.locator('nav[aria-label="Accès rapide"]').boundingBox()
+  if (barre) expect(y + height, 'caché par la barre du bas').toBeLessThanOrEqual(barre.y)
 }
 
 export async function seConnecter(page: Page, role: keyof typeof COMPTES = 'gerant') {

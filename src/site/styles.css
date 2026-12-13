@@ -35,12 +35,26 @@
   }
 
   body {
+    /* Ce qui précède le haut de page : l'en-tête, et le bandeau promo, sur deux lignes au plus. */
+    --au-dessus: 4rem;
     background: var(--color-nuit);
     color: var(--color-clair);
     font-family: var(--font-texte);
     font-size: 1.0625rem;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
+
+    &:has(> aside) {
+      --au-dessus: 8.75rem;
+    }
+
+    @media (width >= 768px) {
+      --au-dessus: 5rem;
+
+      &:has(> aside) {
+        --au-dessus: 8rem;
+      }
+    }
   }
 
   h1,

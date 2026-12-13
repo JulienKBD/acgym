@@ -39,8 +39,9 @@ La porte d'entrée pose donc `private, no-store` sur toutes les réponses, et n'
 Le moteur client de Next.js pèse à lui seul 134 Ko compressés, pour un budget de 120 Ko. La porte d'entrée le retire des pages publiques, qui arrivent en HTML et CSS purs.
 
 - **Conséquence : un composant `'use client'` ne fonctionnera pas dans `src/app/(site)`.** Le lint l'interdit. L'interactivité se fait en HTML natif (`<details>`, formulaires) ou dans `src/navigateur/`, en TypeScript sans framework.
+- **Un fichier de `src/navigateur/` devient un fichier de `public/js/`**, dont le nom contient l'empreinte. `pnpm dev` et `pnpm construire` s'en chargent. La page le charge avec `manifeste.<nom>`. Ces scripts ajoutent du confort : sans eux, tout reste lisible.
 - L'admin Payload, lui, utilise React normalement.
-- En `pnpm dev`, la porte d'entrée n'est pas active : le moteur Next est présent. Pour voir le vrai résultat, utiliser `pnpm apercu`.
+- En `pnpm dev`, la porte d'entrée n'est pas active : le moteur Next est présent. Il se plaindrait des éléments que nos scripts modifient, d'où les `suppressHydrationWarning`. Pour voir le vrai résultat, utiliser `pnpm apercu`.
 
 ### 4. Sécurité des scripts (CSP)
 
@@ -75,9 +76,20 @@ Chaque sujet a son fichier dans `src/contenu/` : une collection (formules, avis,
 
 - **Les droits** tiennent dans `acces.ts`. Le test `roles.test.ts` vérifie chaque rôle sur chaque contenu par de vraies opérations, et échoue si un nouveau contenu n'y figure pas.
 - **Les pages se rafraîchissent** à chaque enregistrement, grâce à `rafraichir.ts`. Un nouveau contenu est pris en compte sans rien faire.
-- **Une page publique lit toujours avec `overrideAccess: false`** : c'est ce qui écarte les brouillons.
+- **Une page publique lit toujours avec `overrideAccess: false`** : c'est ce qui écarte les brouillons. Tout passe par `src/site/lecture.ts`.
+- **L'aperçu avant publication** est la même page, avec `?apercu=1`. La porte d'entrée le signale par un en-tête interne, et la lecture inclut alors les brouillons si la personne est connectée à l'admin. Une fiche incomplète attend d'être remplie pour s'afficher.
 - **Formats rangés en base :** une heure en `18:30`, un téléphone en `0692 12 34 56`, un jour sans heure à midi UTC (ses dix premiers caractères suffisent). Les conversions sont dans `src/lib/`.
 - **Mots de passe :** `passwordHashIterations` doit rester à 100 000. Cloudflare refuse davantage en production, mais pas en local : l'erreur ne se verrait qu'une fois en ligne.
+
+### 10. Tout ce qui dépend de l'heure est recalculé par le navigateur
+
+Une page gardée en cache ne sait pas quelle heure il est. Le serveur écrit donc ce qui reste vrai (« Tous les jours, de 4h à minuit »), et `src/navigateur/site.ts` le précise : « Ouvert en ce moment », tube de l'heure en cours, promo terminée retirée. Les calculs sont dans `src/lib/ouverture.ts`, à l'heure de La Réunion, quel que soit le fuseau du visiteur.
+
+### 11. Le plan du quartier est une image du site
+
+`public/plan.svg` est dessiné à partir d'OpenStreetMap. Une carte Google chargerait des scripts et des cookies. La licence impose la mention « © les contributeurs d'OpenStreetMap », affichée à côté : ne pas la retirer.
+
+Le plan est centré sur l'adresse actuelle. Si le club change ses coordonnées de plus de 200 mètres, il disparaît du site au lieu de montrer le mauvais quartier. Il faut alors le redessiner, puis corriger `CENTRE_DU_PLAN` dans `src/site/sections/Final.tsx`.
 
 ## Où trouver quoi
 
@@ -87,6 +99,10 @@ Chaque sujet a son fichier dans `src/contenu/` : une collection (formules, avis,
 | `src/contenu/`       | Modèle de contenu Payload : collections, réglages, rôles, écrans de l'admin                      |
 | `scripts/donnees/`   | Contenu de départ du site, posé une seule fois par `pnpm amorcer`                                |
 | `src/app/(site)/`    | Pages publiques                                                                                  |
+| `src/site/`          | Ce dont elles sont faites : lecture du contenu, sections, composants, styles                     |
+| `src/lib/`           | Calculs sans base ni écran : prix, heures, téléphones, promo                                     |
 | `src/app/(payload)/` | Admin et API de Payload (fichiers générés, ne pas modifier)                                      |
 | `src/navigateur/`    | Petits scripts envoyés au navigateur                                                             |
 | `tests/`             | `unitaires`, `integration` (rôles, hooks), `porte` (moteur réel), `e2e` (navigateur)             |
+
+Pour essayer quelque chose sans toucher à sa base de travail, indiquer un autre dossier : `DOSSIER_DES_DONNEES=/chemin pnpm dev`.

@@ -1,4 +1,4 @@
-import { expect, seConnecter, test, verifierAccessibilite } from './aides'
+import { attendreSansDefiler, expect, seConnecter, test, verifierAccessibilite } from './aides'
 
 // Le 14 décembre 2026 est un lundi ordinaire. L'ordinateur du visiteur est à l'heure de Paris.
 const heureDuClub = (heure: string) => ({ time: new Date(`2026-12-14T${heure}:00+04:00`) })
@@ -10,19 +10,23 @@ test.describe('haut de page', () => {
 
     const titre = page.getByRole('heading', { level: 1 })
     await expect(titre).toHaveText('Entraîne-toi quand tu veux. 4h – minuit, 7j/7.')
-    await expect(titre).toBeInViewport({ ratio: 1 })
-    await expect(page.getByText('Salle de sport à L’Étang-Salé, La Réunion')).toBeInViewport()
+    await attendreSansDefiler(page, page.getByText('Salle de sport à L’Étang-Salé, La Réunion'))
+    await attendreSansDefiler(page, titre)
 
-    const essai = page
-      .getByRole('region', { name: 'Entraîne-toi' })
-      .getByRole('link', { name: 'Réserver mon essai gratuit' })
-    await expect(essai).toBeInViewport({ ratio: 1 })
+    const haut = page.getByRole('region', { name: 'Entraîne-toi' })
+    const essai = haut.getByRole('link', { name: 'Réserver mon essai gratuit' })
+    await attendreSansDefiler(page, essai)
     await expect(essai).toHaveAttribute('href', '/essai')
-    await expect(
-      page.getByRole('region', { name: 'Entraîne-toi' }).getByRole('link', {
-        name: 'Voir les formules',
-      }),
-    ).toHaveAttribute('href', '/formules')
+    await expect(haut.getByRole('link', { name: 'Voir les formules' })).toHaveAttribute(
+      'href',
+      '/formules',
+    )
+
+    // L'écran d'un iPhone SE, une fois retirées les barres de Safari.
+    const { width } = page.viewportSize()!
+    await page.setViewportSize({ width, height: width < 768 ? 548 : 650 })
+    await attendreSansDefiler(page, titre)
+    await attendreSansDefiler(page, essai)
   })
 
   test('la grande photo est chargée en priorité, les autres attendent', async ({ page }) => {

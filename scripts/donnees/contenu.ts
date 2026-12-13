@@ -136,8 +136,7 @@ export const INFOS_CLUB: Nouveau<Reglages['infos-club']> = {
 export const ACCUEIL: Nouveau<Reglages['accueil']> = {
   titre: 'Entraîne-toi quand tu veux.',
   titreAccent: '4h – minuit, 7j/7.',
-  sousTitre:
-    'Plus de 600 m² de cardio, de musculation et de cross-training à L’Étang-Salé. Viens essayer : ta première séance est gratuite.',
+  sousTitre: '600 m² de cardio, de musculation et de cross-training à L’Étang-Salé.',
   chiffres: [
     { valeur: '600 m²', libelle: 'et plus pour t’entraîner' },
     { valeur: '7j/7', libelle: 'même le dimanche' },

@@ -28,14 +28,23 @@ export const Accueil: GlobalConfig = {
         {
           label: 'Haut de page',
           fields: [
-            { name: 'titre', label: 'Titre', type: 'text', required: true, maxLength: 60 },
+            { name: 'titre', label: 'Titre', type: 'text', required: true, maxLength: 45 },
             {
               name: 'titreAccent',
               label: 'Suite du titre, en couleur',
               type: 'text',
-              maxLength: 40,
+              maxLength: 25,
             },
-            { name: 'sousTitre', label: 'Sous le titre', type: 'textarea', maxLength: 200 },
+            {
+              name: 'sousTitre',
+              label: 'Sous le titre',
+              type: 'textarea',
+              maxLength: 110,
+              admin: {
+                description:
+                  'Une phrase courte. Plus longue, elle pousserait le bouton d’essai hors de l’écran d’un téléphone.',
+              },
+            },
             champPhoto({
               name: 'photo',
               label: 'Grande photo',

@@ -13,19 +13,29 @@ import { Questions } from '../../../site/sections/Questions'
 
 const AVIS_PRES_DES_PRIX = 3
 
-const meilleurPrix = ({ prix, prixParrainage }: Formule) => prixParrainage ?? prix
-
 export async function generateMetadata(): Promise<Metadata> {
   const abonnements = (await (await contenuDuSite()).formules()).filter(
     ({ unite }) => unite === 'mois',
   )
-  const depuis = abonnements.length
-    ? ` Abonnement à partir de ${formaterPrix(Math.min(...abonnements.map(meilleurPrix)))} par mois.`
-    : ''
   return {
     title: 'Formules et prix — AC GYM, L’Étang-Salé',
-    description: `Les prix de la salle de sport AC GYM, à L’Étang-Salé.${depuis} Première séance gratuite.`,
+    description: `Les prix de la salle de sport AC GYM, à L’Étang-Salé.${direLeMeilleurPrix(abonnements)} Première séance gratuite.`,
   }
+}
+
+/** « À partir de » ne dit pas tout : le prix avec parrainage est annoncé avec sa condition. */
+function direLeMeilleurPrix(abonnements: Formule[]): string {
+  const [meilleur] = abonnements
+    .flatMap(({ prix, prixParrainage }) => [
+      { prix, condition: '' },
+      ...(typeof prixParrainage === 'number'
+        ? [{ prix: prixParrainage, condition: ' avec parrainage' }]
+        : []),
+    ])
+    .sort((a, b) => a.prix - b.prix)
+  return meilleur
+    ? ` Abonnement à partir de ${formaterPrix(meilleur.prix)} par mois${meilleur.condition}.`
+    : ''
 }
 
 /** « 10 € de moins par mois que la formule Sans engagement », si les prix du club le disent. */
