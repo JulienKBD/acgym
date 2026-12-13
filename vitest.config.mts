@@ -3,10 +3,7 @@ import { defineConfig } from 'vitest/config'
 
 const racine = (chemin: string) => fileURLToPath(new URL(chemin, import.meta.url))
 
-const alias = {
-  '@payload-config': racine('./src/payload.config.ts'),
-  '@': racine('./src'),
-}
+const alias = { '@': racine('./src') }
 
 export default defineConfig({
   resolve: { alias },
@@ -19,11 +16,13 @@ export default defineConfig({
       },
       {
         // Payload sur une base D1 neuve, en mémoire.
-        resolve: { alias },
+        resolve: {
+          alias: { ...alias, '@payload-config': racine('./tests/integration/payload.config.ts') },
+        },
         test: {
           name: 'integration',
           include: ['tests/integration/**/*.test.ts'],
-          env: { LIAISONS: 'memoire', PAYLOAD_SECRET: 'secret-de-test' },
+          env: { PAYLOAD_SECRET: 'secret-de-test' },
           testTimeout: 30_000,
           hookTimeout: 60_000,
         },

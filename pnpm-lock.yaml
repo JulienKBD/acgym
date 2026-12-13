@@ -236,9 +236,6 @@ importers:
       eslint-config-prettier:
         specifier: 10.2.0
         version: 10.2.0(eslint@9.39.5(supports-color@10.2.2))
-      miniflare:
-        specifier: 5.20261208.1
-        version: 5.20261208.1(@types/node@22.20.8)
       prettier:
         specifier: 3.10.2
         version: 3.10.2
