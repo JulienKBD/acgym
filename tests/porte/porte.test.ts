@@ -44,7 +44,7 @@ describe('pages publiques', () => {
   })
 
   test('le contenu ne dépend que de l’adresse : rien du visiteur n’atteint le moteur', async () => {
-    const reponse = await demander(`${SITE}/recu?fbclid=abc&utm_source=insta`, {
+    const reponse = await demander(`${SITE}/recu`, {
       headers: {
         RSC: '1',
         'Next-Router-Prefetch': '1',
@@ -60,6 +60,16 @@ describe('pages publiques', () => {
 
     expect(recu.adresse).toBe(`${SITE}/recu`)
     expect(Object.keys(recu.entetes).sort()).toEqual(['accept', 'host'])
+  })
+
+  test('un lien partagé sur Facebook (?fbclid=…) est ramené à l’adresse nue, sans réveiller Next.js', async () => {
+    // Le faux moteur plante sur cette adresse : s'il était appelé, la réponse serait une erreur 500.
+    const reponse = await demander(`${SITE}/plante?fbclid=abc&utm_source=insta`)
+
+    expect(reponse.status).toBe(301)
+    expect(reponse.headers.get('Location')).toBe('/plante')
+    expect(reponse.headers.get('Cloudflare-CDN-Cache-Control')).toBe('public, max-age=2592000')
+    expect(reponse.headers.get('Cache-Control')).toBe('public, max-age=0')
   })
 
   test('aucun script en ligne autorisé, et pas de « unsafe-inline » pour les styles non plus', async () => {

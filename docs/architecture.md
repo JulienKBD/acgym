@@ -30,7 +30,8 @@ Le cache de Cloudflare ignore les cookies, et garde 2 heures toute réponse **sa
 
 La porte d'entrée pose donc `private, no-store` sur toutes les réponses, et n'ouvre le cache que pour les pages publiques et les images. Cette règle est testée : **ne jamais la contourner.** Elle a deux compléments :
 
-- **Une page publique ne dépend que de son adresse.** Le moteur ne reçoit ni cookie, ni langue, ni paramètre (`?utm_source=…`). Rien de personnel ne peut donc entrer dans le cache.
+- **Une page publique ne dépend que de son adresse.** Le moteur ne reçoit ni cookie, ni langue. Rien de personnel ne peut donc entrer dans le cache.
+- **Une adresse de page n'a pas de paramètres.** Facebook ajoute `?fbclid=…`, différent à chaque clic : sans précaution, aucun de ces visiteurs ne profiterait du cache. La porte les renvoie vers l'adresse nue. Une règle Cloudflare ne peut pas le faire : elles ne s'appliquent pas à ce cache. Seul `?apercu=1` est accepté, et n'est jamais mis en cache.
 - **Seule l'adresse officielle (`URL_SITE`) remplit le cache.** Il ignore le nom de domaine : sans cela, une page « cachée à Google » demandée par l'adresse technique serait ensuite servie sur `acgym.re`.
 
 ### 3. Les pages publiques sont livrées sans React côté navigateur

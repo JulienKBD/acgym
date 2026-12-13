@@ -18,6 +18,7 @@ type Contexte = {
 
 const PAGES_EN_CACHE = 'public, max-age=60, stale-while-revalidate=2592000'
 const REPONSES_COURTES = 'public, max-age=60'
+const REDIRECTIONS = 'public, max-age=2592000'
 
 const estLecture = ({ method }: Request) => method === 'GET' || method === 'HEAD'
 
@@ -74,14 +75,23 @@ async function repondrePage({ requete, url, env, demander }: Contexte): Promise<
   if (!estLecture(requete)) return secours.methodeRefusee()
 
   const apercu = url.searchParams.get('apercu') === '1'
-  const reponse = await demander(
-    apercu ? sansNavigationNext(requete) : demandeAnonyme(url.origin + url.pathname, url.host),
-  )
-
   // Le cache ignore le nom de domaine : seule l'adresse officielle a le droit de le remplir.
   const officiel = !env.URL_SITE || url.origin === env.URL_SITE
   const indexable = !apercu && url.origin === env.URL_SITE
   const enCache = !apercu && officiel
+
+  // Facebook ajoute « ?fbclid=… », différent à chaque clic. Sans ce renvoi vers l'adresse nue, chacun
+  // de ces visiteurs attendrait un calcul complet de la page, alors qu'elle est déjà en cache.
+  if (url.search && !apercu) {
+    return habiller(new Response(null, { status: 301, headers: { Location: url.pathname } }), {
+      csp: CSP_FERMEE,
+      cachePublic: enCache ? REDIRECTIONS : undefined,
+    })
+  }
+
+  const reponse = await demander(
+    apercu ? sansNavigationNext(requete) : demandeAnonyme(url.origin + url.pathname, url.host),
+  )
 
   if (reponse.status !== 200) {
     return repondreAutreStatut(reponse, { enCache, indexable })

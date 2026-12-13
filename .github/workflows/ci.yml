@@ -39,7 +39,7 @@ jobs:
           if [ -n "$(git status --porcelain src)" ]; then
             git status --short src
             git --no-pager diff src
-            echo "::error::Le modèle de contenu a changé sans sa migration ou ses types : voir docs/exploitation.md."
+            echo "::error::Le modèle de contenu a changé sans sa migration ou ses types : voir « Changer le modèle de contenu » dans README.md."
             exit 1
           fi
 
