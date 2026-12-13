@@ -1,0 +1,56 @@
+{
+  "name": "acgym",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Site et back-office d'AC GYM, salle de sport à L'Étang-Salé (La Réunion)",
+  "type": "module",
+  "packageManager": "pnpm@12.6.0",
+  "engines": {
+    "node": "^22.23.5 || ^24.22.3"
+  },
+  "scripts": {
+    "dev": "NODE_OPTIONS=--no-deprecation next dev",
+    "build": "NODE_OPTIONS='--no-deprecation --max-old-space-size=8000' next build --webpack",
+    "construire": "opennextjs-cloudflare build",
+    "apercu": "pnpm construire && wrangler dev",
+    "types": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --check .",
+    "format:corriger": "prettier --write .",
+    "test": "vitest run",
+    "verifier": "pnpm types && pnpm lint && pnpm format && pnpm test"
+  },
+  "dependencies": {
+    "@opennextjs/cloudflare": "1.21.0",
+    "@payloadcms/db-d1-sqlite": "3.96.0",
+    "@payloadcms/next": "3.96.0",
+    "@payloadcms/richtext-lexical": "3.96.0",
+    "@payloadcms/storage-r2": "3.96.0",
+    "@payloadcms/translations": "3.96.0",
+    "@payloadcms/ui": "3.96.0",
+    "graphql": "16.15.0",
+    "jose": "6.3.1",
+    "next": "16.4.6",
+    "payload": "3.96.0",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.63.0",
+    "@types/node": "22.20.8",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "esbuild": "0.28.2",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.4.6",
+    "eslint-config-prettier": "10.2.0",
+    "miniflare": "5.20261208.1",
+    "prettier": "3.10.2",
+    "tsx": "4.23.15",
+    "typescript": "5.7.3",
+    "vitest": "5.1.2",
+    "wrangler": "4.173.1"
+  }
+}

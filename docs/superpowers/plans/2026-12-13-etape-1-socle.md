@@ -45,6 +45,7 @@
 **Fichiers :** `next.config.ts`, `open-next.config.ts`, `wrangler.jsonc`, `src/liaisons.ts`, `src/payload.config.ts`, `src/contenu/collections/Utilisateurs.ts`, `src/contenu/collections/Medias.ts`, `src/app/(payload)/**`, `src/app/(site)/{layout,page}.tsx`, `src/migrations/**`, `tests/integration/aides.ts`, `tests/integration/socle.test.ts`
 
 **Produit :**
+
 - `obtenirLiaisons(): Promise<Liaisons>` où `Liaisons = { D1: D1Database; R2: R2Bucket }`. Bouchon pendant `next build`, mémoire en test (`LIAISONS=memoire`), Wrangler en ligne de commande et en dev, contexte OpenNext dans le Worker.
 - `demarrerPayload(): Promise<Payload>` pour les tests d'intégration : base neuve en mémoire, migrations appliquées.
 
@@ -58,6 +59,7 @@
 **Fichiers :** `src/porte/{index,requete,classement,entetes,acces,nettoyage}.ts`, `public/_headers`, `tests/porte/{harnais.ts,moteur-factice.ts,porte.test.ts}`, `tests/unitaires/{classement,entetes,acces}.test.ts`
 
 **Produit :**
+
 - `classer(url: URL): 'interne' | 'admin' | 'api-publique' | 'image' | 'page'`
 - `traiterRequete(requete: Request, env: CloudflareEnv, ctx: ExecutionContext, moteur: Moteur): Promise<Response>` où `Moteur = (r: Request, env, ctx) => Promise<Response>`
 - `entetesSecurite({ genre, nonce, origine }): Headers`
@@ -83,6 +85,7 @@ Règles d'adresses : `/api/taches/*` et `/api/graphql*` → `interne` (404 de l'
 **Fichiers :** `src/images/{adresses,servir}.ts`, `src/app/images/[largeur]/[version]/[fichier]/route.ts`, `src/contenu/collections/Medias.ts`, `tests/unitaires/images.test.ts`, `tests/integration/medias.test.ts`, `tests/e2e/images.spec.ts`
 
 **Produit :**
+
 - `LARGEURS = [320, 480, 640, 828, 1080, 1440, 1920]`, `LARGEUR_MAX_AVIF = 1080`
 - `adresseImage(media: { filename: string; version: string }, largeur: Largeur, format: 'avif' | 'webp'): string` → `/images/828/3f2a9c1b7d4e/photo.jpg.avif`
 - `lireAdresse(segments): { largeur, version, fichier, format } | null`

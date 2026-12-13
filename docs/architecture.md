@@ -59,11 +59,11 @@ Payload est en version 3, sur la branche `3.x` du template officiel (la branche 
 
 ## Où trouver quoi
 
-| Dossier | Contenu |
-|---|---|
-| `src/porte/` | Porte d'entrée : sécurité, cache, accès à l'admin, tâches planifiées |
-| `src/contenu/` | Modèle de contenu Payload : collections, réglages, rôles |
-| `src/app/(site)/` | Pages publiques |
-| `src/app/(payload)/` | Admin et API de Payload (fichiers générés, ne pas modifier) |
-| `src/navigateur/` | Petits scripts envoyés au navigateur |
-| `tests/` | `unitaires`, `integration` (rôles, hooks), `porte` (moteur réel), `e2e` (navigateur) |
+| Dossier              | Contenu                                                                              |
+| -------------------- | ------------------------------------------------------------------------------------ |
+| `src/porte/`         | Porte d'entrée : sécurité, cache, accès à l'admin, tâches planifiées                 |
+| `src/contenu/`       | Modèle de contenu Payload : collections, réglages, rôles                             |
+| `src/app/(site)/`    | Pages publiques                                                                      |
+| `src/app/(payload)/` | Admin et API de Payload (fichiers générés, ne pas modifier)                          |
+| `src/navigateur/`    | Petits scripts envoyés au navigateur                                                 |
+| `tests/`             | `unitaires`, `integration` (rôles, hooks), `porte` (moteur réel), `e2e` (navigateur) |

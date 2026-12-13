@@ -1,0 +1,11 @@
+pnpm-lock.yaml
+.next
+.open-next
+.wrangler
+.superpowers
+.claude
+public/js
+cloudflare-env.d.ts
+src/payload-types.ts
+src/migrations
+src/app/(payload)

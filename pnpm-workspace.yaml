@@ -1,0 +1,7 @@
+# Seuls ces paquets peuvent exécuter un script à l'installation.
+allowBuilds:
+  esbuild: true
+  workerd: true
+  unrs-resolver: true
+  # Présent par transitivité (Next, Miniflare). Ne tourne jamais dans le Worker.
+  sharp: true
