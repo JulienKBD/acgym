@@ -1,14 +1,27 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { sqliteD1Adapter } from '@payloadcms/db-d1-sqlite'
-import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { r2Storage } from '@payloadcms/storage-r2'
 import { fr } from '@payloadcms/translations/languages/fr'
 import { buildConfig } from 'payload'
 import type { Liaisons } from '../liaisons'
+import { Avis } from './collections/Avis'
+import { Coachs } from './collections/Coachs'
+import { Articles, Categories } from './collections/Conseils'
+import { DemandesEssai } from './collections/DemandesEssai'
+import { Faq } from './collections/Faq'
+import { Formules } from './collections/Formules'
 import { creerMedias } from './collections/Medias'
+import { Cours, Fermetures, TypesCours } from './collections/Planning'
 import { Utilisateurs } from './collections/Utilisateurs'
+import { editeur } from './editeur'
 import { journalJson } from './journal'
+import { Accueil } from './reglages/Accueil'
+import { BandeauPromo } from './reglages/BandeauPromo'
+import { CreneauxEssai } from './reglages/CreneauxEssai'
+import { InfosClub } from './reglages/InfosClub'
+import { LaSalle } from './reglages/LaSalle'
+import { Seo } from './reglages/Seo'
 
 const src = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -22,11 +35,27 @@ export const construireConfig = ({ D1, R2 }: Liaisons) =>
       // Le réglage d'origine envoie une empreinte de l'email de chaque employé à gravatar.com.
       avatar: 'default',
       importMap: { baseDir: src },
+      dateFormat: 'dd/MM/yyyy HH:mm',
       meta: { titleSuffix: ' · AC GYM' },
     },
     i18n: { supportedLanguages: { fr }, fallbackLanguage: 'fr' },
-    collections: [creerMedias(R2), Utilisateurs],
-    editor: lexicalEditor(),
+    // Le menu de l'admin suit cet ordre, du plus quotidien au plus rare.
+    collections: [
+      DemandesEssai,
+      Cours,
+      TypesCours,
+      Fermetures,
+      Formules,
+      Avis,
+      Faq,
+      Coachs,
+      Articles,
+      Categories,
+      creerMedias(R2),
+      Utilisateurs,
+    ],
+    globals: [CreneauxEssai, BandeauPromo, Accueil, LaSalle, InfosClub, Seo],
+    editor: editeur,
     graphQL: { disable: true },
     telemetry: false,
     logger: process.env.NODE_ENV === 'production' ? journalJson : undefined,

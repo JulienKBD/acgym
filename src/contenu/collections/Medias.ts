@@ -4,6 +4,7 @@ import { cacheDuSite } from '../../cache'
 import { adresseImage, nomPropre } from '../../images/adresses'
 import { estCouchee } from '../../images/orientation'
 import { effacerTailles } from '../../images/servir'
+import { direction, equipe } from '../acces'
 
 /** Limite de Cloudflare Images pour une photo à redimensionner. */
 const POIDS_MAX = 20_000_000
@@ -11,8 +12,9 @@ const POIDS_MAX = 20_000_000
 export const creerMedias = (R2: R2Bucket): CollectionConfig => ({
   slug: 'medias',
   labels: { singular: 'Photo', plural: 'Photos' },
-  admin: { group: 'Contenu du site' },
-  access: { read: () => true },
+  typescript: { interface: 'Photo' },
+  admin: { group: 'Contenu du site', defaultColumns: ['filename', 'alt', 'updatedAt'] },
+  access: { read: () => true, create: equipe, update: equipe, delete: direction },
   upload: {
     mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/avif'],
     // Ces deux outils demandent sharp, indisponible sur Workers.
@@ -31,6 +33,20 @@ export const creerMedias = (R2: R2Bucket): CollectionConfig => ({
         description:
           'Décris ce qu’on voit, en une phrase. Elle est lue aux personnes aveugles et par Google.',
       },
+    },
+    {
+      name: 'cadrage',
+      label: 'Quand la photo est recadrée, garder surtout',
+      type: 'select',
+      required: true,
+      defaultValue: 'centre',
+      options: [
+        { value: 'centre', label: 'Le centre' },
+        { value: 'haut', label: 'Le haut (un visage, par exemple)' },
+        { value: 'bas', label: 'Le bas' },
+        { value: 'gauche', label: 'La gauche' },
+        { value: 'droite', label: 'La droite' },
+      ],
     },
     {
       // Début de l'empreinte MD5 du fichier, que R2 calcule aussi de son côté.

@@ -23,7 +23,7 @@ for (const data of Object.values(COMPTES)) {
 const data = readFileSync('tests/images/paysage.jpg')
 await payload.create({
   collection: 'medias',
-  data: { alt: 'Espace musculation' },
+  data: { alt: 'Espace musculation', cadrage: 'centre' },
   file: { data, name: 'espace-musculation.jpg', mimetype: 'image/jpeg', size: data.length },
 })
 

@@ -18,7 +18,7 @@ const fichier = (nom: string, name = nom, mimetype = 'image/jpeg'): File => {
 }
 
 const envoyer = (file: File, alt = 'Espace musculation') =>
-  payload.create({ collection: 'medias', data: { alt }, file })
+  payload.create({ collection: 'medias', data: { alt, cadrage: 'centre' }, file })
 
 const tailles = async (nom: string) =>
   (await R2.list({ prefix: `tailles/${nom}/` })).objects.map(({ key }) => key)

@@ -67,7 +67,17 @@ export interface Config {
   };
   blocks: {};
   collections: {
-    medias: Media;
+    'demandes-essai': DemandeEssai;
+    cours: Cours;
+    'types-cours': TypeCours;
+    fermetures: Fermeture;
+    formules: Formule;
+    avis: Avis;
+    faq: Question;
+    coachs: Coach;
+    articles: Article;
+    categories: Categorie;
+    medias: Photo;
     utilisateurs: Utilisateur;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -76,6 +86,16 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
+    'demandes-essai': DemandesEssaiSelect<false> | DemandesEssaiSelect<true>;
+    cours: CoursSelect<false> | CoursSelect<true>;
+    'types-cours': TypesCoursSelect<false> | TypesCoursSelect<true>;
+    fermetures: FermeturesSelect<false> | FermeturesSelect<true>;
+    formules: FormulesSelect<false> | FormulesSelect<true>;
+    avis: AvisSelect<false> | AvisSelect<true>;
+    faq: FaqSelect<false> | FaqSelect<true>;
+    coachs: CoachsSelect<false> | CoachsSelect<true>;
+    articles: ArticlesSelect<false> | ArticlesSelect<true>;
+    categories: CategoriesSelect<false> | CategoriesSelect<true>;
     medias: MediasSelect<false> | MediasSelect<true>;
     utilisateurs: UtilisateursSelect<false> | UtilisateursSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -87,8 +107,22 @@ export interface Config {
     defaultIDType: number;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    'creneaux-essai': CreneauxEssai;
+    'bandeau-promo': BandeauPromo;
+    accueil: Accueil;
+    'la-salle': LaSalle;
+    'infos-club': InfosClub;
+    seo: Seo;
+  };
+  globalsSelect: {
+    'creneaux-essai': CreneauxEssaiSelect<false> | CreneauxEssaiSelect<true>;
+    'bandeau-promo': BandeauPromoSelect<false> | BandeauPromoSelect<true>;
+    accueil: AccueilSelect<false> | AccueilSelect<true>;
+    'la-salle': LaSalleSelect<false> | LaSalleSelect<true>;
+    'infos-club': InfosClubSelect<false> | InfosClubSelect<true>;
+    seo: SeoSelect<false> | SeoSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
@@ -118,15 +152,96 @@ export interface UtilisateurAuthOperations {
   };
 }
 /**
+ * Annuler une réservation libère son créneau sur le site.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "demandes-essai".
+ */
+export interface DemandeEssai {
+  id: number;
+  prenom: string;
+  telephone: string;
+  email?: string | null;
+  creneau: string;
+  objectif?: ('perte-de-poids' | 'tonification' | 'prise-de-muscle' | 'competition' | 'forme') | null;
+  statut: 'reserve' | 'venu' | 'inscrit' | 'pas-venu' | 'annule';
+  /**
+   * Reste entre nous. N’y écris rien que la personne ne pourrait lire.
+   */
+  notes?: string | null;
+  /**
+   * Date à laquelle la personne a accepté l’usage de ses coordonnées.
+   */
+  consentement?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Un cours par créneau. Pour répéter un cours un autre jour, ouvre-le et duplique-le.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cours".
+ */
+export interface Cours {
+  id: number;
+  nom: string;
+  /**
+   * Le bouton + ajoute un type qui n’existe pas encore.
+   */
+  type: number | TypeCours;
+  jour: 'lundi' | 'mardi' | 'mercredi' | 'jeudi' | 'vendredi' | 'samedi' | 'dimanche';
+  debut: string;
+  fin: string;
+  coach?: (number | null) | Coach;
+  niveau: 'tous' | 'debutant' | 'intermediaire' | 'confirme';
+  description?: string | null;
+  rang?: number | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Ils servent de filtres au-dessus du planning.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "types-cours".
+ */
+export interface TypeCours {
+  id: number;
+  _order?: string | null;
+  nom: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "coachs".
+ */
+export interface Coach {
+  id: number;
+  _order?: string | null;
+  nom: string;
+  photo?: (number | null) | Photo;
+  /**
+   * Écris une spécialité, puis appuie sur Entrée.
+   */
+  specialites?: string[] | null;
+  bio?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "medias".
  */
-export interface Media {
+export interface Photo {
   id: number;
   /**
    * Décris ce qu’on voit, en une phrase. Elle est lue aux personnes aveugles et par Google.
    */
   alt: string;
+  cadrage: 'centre' | 'haut' | 'bas' | 'gauche' | 'droite';
   version?: string | null;
   _objectKey?: string | null;
   updatedAt: string;
@@ -138,6 +253,173 @@ export interface Media {
   filesize?: number | null;
   width?: number | null;
   height?: number | null;
+}
+/**
+ * Affichées sur le planning. Personne ne peut réserver un essai un jour de fermeture.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "fermetures".
+ */
+export interface Fermeture {
+  id: number;
+  /**
+   * Visible par tous. Exemple : « Jour de l’An ».
+   */
+  motif: string;
+  debut: string;
+  /**
+   * Vide si le club ferme un seul jour.
+   */
+  fin?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Fais glisser les lignes pour changer l’ordre d’affichage sur le site.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "formules".
+ */
+export interface Formule {
+  id: number;
+  _order?: string | null;
+  nom: string;
+  prix: number;
+  unite: 'mois' | 'semaine' | 'seance' | 'unique';
+  /**
+   * Facultatif. Affiché en premier quand il est rempli.
+   */
+  prixParrainage?: number | null;
+  engagement: 'annuel' | 'sans' | 'sans-objet';
+  /**
+   * À réserver à une seule formule, sinon plus rien ne ressort.
+   */
+  miseEnAvant?: boolean | null;
+  /**
+   * Facultatif. Exemple : « Meilleur prix ». Uniquement ce qui est vrai.
+   */
+  badge?: string | null;
+  avantages?:
+    | {
+        texte: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Facultatif. Affichées en petit sous la formule.
+   */
+  conditions?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Uniquement de vrais avis, publiés avec l’accord de la personne.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "avis".
+ */
+export interface Avis {
+  id: number;
+  _order?: string | null;
+  prenom: string;
+  note: number;
+  /**
+   * Recopie les mots de la personne, sans les réécrire.
+   */
+  texte: string;
+  /**
+   * Facultatif, et seulement si la personne l’a dit elle-même.
+   */
+  resultat?: string | null;
+  source: 'google' | 'sur-place';
+  date?: string | null;
+  photo?: (number | null) | Photo;
+  misEnAvant?: boolean | null;
+  accord?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Fais glisser les lignes pour changer l’ordre. La première rassure le plus.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "faq".
+ */
+export interface Question {
+  id: number;
+  _order?: string | null;
+  question: string;
+  /**
+   * Deux ou trois phrases. Tutoie, comme au club.
+   */
+  reponse: string;
+  pages: ('accueil' | 'formules' | 'essai')[];
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "articles".
+ */
+export interface Article {
+  id: number;
+  titre: string;
+  /**
+   * Une ou deux phrases, affichées dans la liste et sur Google.
+   */
+  extrait: string;
+  couverture?: (number | null) | Photo;
+  contenu: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  /**
+   * Remplie toute seule à partir du titre. Une fois publiée, mieux vaut la garder.
+   */
+  slug?: string | null;
+  categorie?: (number | null) | Categorie;
+  date: string;
+  auteur?: string | null;
+  misEnAvant?: boolean | null;
+  /**
+   * Facultatif : le titre, le résumé et la photo de l’article servent par défaut.
+   */
+  seo?: {
+    titre?: string | null;
+    description?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories".
+ */
+export interface Categorie {
+  id: number;
+  _order?: string | null;
+  nom: string;
+  /**
+   * Remplie toute seule à partir du titre. Une fois publiée, mieux vaut la garder.
+   */
+  slug?: string | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * Pour ajouter une personne : crée son compte ici, puis ajoute son adresse dans Cloudflare Access.
@@ -193,8 +475,48 @@ export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
+        relationTo: 'demandes-essai';
+        value: number | DemandeEssai;
+      } | null)
+    | ({
+        relationTo: 'cours';
+        value: number | Cours;
+      } | null)
+    | ({
+        relationTo: 'types-cours';
+        value: number | TypeCours;
+      } | null)
+    | ({
+        relationTo: 'fermetures';
+        value: number | Fermeture;
+      } | null)
+    | ({
+        relationTo: 'formules';
+        value: number | Formule;
+      } | null)
+    | ({
+        relationTo: 'avis';
+        value: number | Avis;
+      } | null)
+    | ({
+        relationTo: 'faq';
+        value: number | Question;
+      } | null)
+    | ({
+        relationTo: 'coachs';
+        value: number | Coach;
+      } | null)
+    | ({
+        relationTo: 'articles';
+        value: number | Article;
+      } | null)
+    | ({
+        relationTo: 'categories';
+        value: number | Categorie;
+      } | null)
+    | ({
         relationTo: 'medias';
-        value: number | Media;
+        value: number | Photo;
       } | null)
     | ({
         relationTo: 'utilisateurs';
@@ -244,10 +566,171 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "demandes-essai_select".
+ */
+export interface DemandesEssaiSelect<T extends boolean = true> {
+  prenom?: T;
+  telephone?: T;
+  email?: T;
+  creneau?: T;
+  objectif?: T;
+  statut?: T;
+  notes?: T;
+  consentement?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cours_select".
+ */
+export interface CoursSelect<T extends boolean = true> {
+  nom?: T;
+  type?: T;
+  jour?: T;
+  debut?: T;
+  fin?: T;
+  coach?: T;
+  niveau?: T;
+  description?: T;
+  rang?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "types-cours_select".
+ */
+export interface TypesCoursSelect<T extends boolean = true> {
+  _order?: T;
+  nom?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "fermetures_select".
+ */
+export interface FermeturesSelect<T extends boolean = true> {
+  motif?: T;
+  debut?: T;
+  fin?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "formules_select".
+ */
+export interface FormulesSelect<T extends boolean = true> {
+  _order?: T;
+  nom?: T;
+  prix?: T;
+  unite?: T;
+  prixParrainage?: T;
+  engagement?: T;
+  miseEnAvant?: T;
+  badge?: T;
+  avantages?:
+    | T
+    | {
+        texte?: T;
+        id?: T;
+      };
+  conditions?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "avis_select".
+ */
+export interface AvisSelect<T extends boolean = true> {
+  _order?: T;
+  prenom?: T;
+  note?: T;
+  texte?: T;
+  resultat?: T;
+  source?: T;
+  date?: T;
+  photo?: T;
+  misEnAvant?: T;
+  accord?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "faq_select".
+ */
+export interface FaqSelect<T extends boolean = true> {
+  _order?: T;
+  question?: T;
+  reponse?: T;
+  pages?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "coachs_select".
+ */
+export interface CoachsSelect<T extends boolean = true> {
+  _order?: T;
+  nom?: T;
+  photo?: T;
+  specialites?: T;
+  bio?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "articles_select".
+ */
+export interface ArticlesSelect<T extends boolean = true> {
+  titre?: T;
+  extrait?: T;
+  couverture?: T;
+  contenu?: T;
+  slug?: T;
+  categorie?: T;
+  date?: T;
+  auteur?: T;
+  misEnAvant?: T;
+  seo?:
+    | T
+    | {
+        titre?: T;
+        description?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories_select".
+ */
+export interface CategoriesSelect<T extends boolean = true> {
+  _order?: T;
+  nom?: T;
+  slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "medias_select".
  */
 export interface MediasSelect<T extends boolean = true> {
   alt?: T;
+  cadrage?: T;
   version?: T;
   _objectKey?: T;
   updatedAt?: T;
@@ -323,6 +806,344 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * Pour bloquer un jour précis, ajoute plutôt une fermeture exceptionnelle dans le planning.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "creneaux-essai".
+ */
+export interface CreneauxEssai {
+  id: number;
+  plages?:
+    | {
+        jours: ('lundi' | 'mardi' | 'mercredi' | 'jeudi' | 'vendredi' | 'samedi' | 'dimanche')[];
+        premier: string;
+        dernier: string;
+        id?: string | null;
+      }[]
+    | null;
+  intervalle: number;
+  duree: number;
+  places: number;
+  delaiMinimum: number;
+  joursMax: number;
+  /**
+   * Rappelé avant et après la réservation.
+   */
+  aApporter?: string[] | null;
+  /**
+   * Jamais affichée sur le site. Vide : les réservations restent visibles ici.
+   */
+  emailNotification?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Une ligne en haut de toutes les pages. Elle apparaît et disparaît toute seule aux dates choisies.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bandeau-promo".
+ */
+export interface BandeauPromo {
+  id: number;
+  actif?: boolean | null;
+  texte?: string | null;
+  /**
+   * Facultatif.
+   */
+  lien?: ('/essai' | '/formules' | '/planning' | '/la-salle' | '/conseils' | '/contact') | null;
+  /**
+   * Vide : tout de suite.
+   */
+  debut?: string | null;
+  /**
+   * Compris. Vide : jusqu’à ce que tu le décoches.
+   */
+  fin?: string | null;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "accueil".
+ */
+export interface Accueil {
+  id: number;
+  titre: string;
+  titreAccent?: string | null;
+  sousTitre?: string | null;
+  /**
+   * Affichée en noir et blanc, derrière le titre.
+   */
+  photo?: (number | null) | Photo;
+  /**
+   * La note Google s’ajoute toute seule quand elle est renseignée.
+   */
+  chiffres?:
+    | {
+        valeur: string;
+        libelle: string;
+        id?: string | null;
+      }[]
+    | null;
+  objectifs?:
+    | {
+        titre: string;
+        texte: string;
+        id?: string | null;
+      }[]
+    | null;
+  etapes?:
+    | {
+        titre: string;
+        texte: string;
+        id?: string | null;
+      }[]
+    | null;
+  sections?: {
+    chiffres?: boolean | null;
+    objectifs?: boolean | null;
+    zones?: boolean | null;
+    etapes?: boolean | null;
+    avis?: boolean | null;
+    formules?: boolean | null;
+    equipe?: boolean | null;
+    faq?: boolean | null;
+  };
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "la-salle".
+ */
+export interface LaSalle {
+  id: number;
+  presentation?: string | null;
+  /**
+   * Les trois premières s’affichent aussi sur l’accueil.
+   */
+  zones?:
+    | {
+        nom: string;
+        description: string;
+        photo?: (number | null) | Photo;
+        /**
+         * Écris un appareil, puis appuie sur Entrée.
+         */
+        materiel?: string[] | null;
+        id?: string | null;
+      }[]
+    | null;
+  galerie?: (number | Photo)[] | null;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "infos-club".
+ */
+export interface InfosClub {
+  id: number;
+  rue: string;
+  codePostal: string;
+  ville: string;
+  telephone: string;
+  email?: string | null;
+  /**
+   * Une ligne suffit si tous les jours ont les mêmes horaires.
+   */
+  horaires: {
+    jours: ('lundi' | 'mardi' | 'mercredi' | 'jeudi' | 'vendredi' | 'samedi' | 'dimanche')[];
+    ouverture: string;
+    fermeture: string;
+    id?: string | null;
+  }[];
+  noteGoogle?: number | null;
+  nombreAvis?: number | null;
+  lienAvis?: string | null;
+  facebook?: string | null;
+  instagram?: string | null;
+  /**
+   * Dans Google Maps : bouton Partager, puis Copier le lien.
+   */
+  itineraire?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Ce que Google, Facebook et WhatsApp affichent quand une page n’a rien de précis.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seo".
+ */
+export interface Seo {
+  id: number;
+  titre: string;
+  description: string;
+  /**
+   * Une photo en largeur, d’au moins 1 200 pixels.
+   */
+  image?: (number | null) | Photo;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "creneaux-essai_select".
+ */
+export interface CreneauxEssaiSelect<T extends boolean = true> {
+  plages?:
+    | T
+    | {
+        jours?: T;
+        premier?: T;
+        dernier?: T;
+        id?: T;
+      };
+  intervalle?: T;
+  duree?: T;
+  places?: T;
+  delaiMinimum?: T;
+  joursMax?: T;
+  aApporter?: T;
+  emailNotification?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bandeau-promo_select".
+ */
+export interface BandeauPromoSelect<T extends boolean = true> {
+  actif?: T;
+  texte?: T;
+  lien?: T;
+  debut?: T;
+  fin?: T;
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "accueil_select".
+ */
+export interface AccueilSelect<T extends boolean = true> {
+  titre?: T;
+  titreAccent?: T;
+  sousTitre?: T;
+  photo?: T;
+  chiffres?:
+    | T
+    | {
+        valeur?: T;
+        libelle?: T;
+        id?: T;
+      };
+  objectifs?:
+    | T
+    | {
+        titre?: T;
+        texte?: T;
+        id?: T;
+      };
+  etapes?:
+    | T
+    | {
+        titre?: T;
+        texte?: T;
+        id?: T;
+      };
+  sections?:
+    | T
+    | {
+        chiffres?: T;
+        objectifs?: T;
+        zones?: T;
+        etapes?: T;
+        avis?: T;
+        formules?: T;
+        equipe?: T;
+        faq?: T;
+      };
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "la-salle_select".
+ */
+export interface LaSalleSelect<T extends boolean = true> {
+  presentation?: T;
+  zones?:
+    | T
+    | {
+        nom?: T;
+        description?: T;
+        photo?: T;
+        materiel?: T;
+        id?: T;
+      };
+  galerie?: T;
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "infos-club_select".
+ */
+export interface InfosClubSelect<T extends boolean = true> {
+  rue?: T;
+  codePostal?: T;
+  ville?: T;
+  telephone?: T;
+  email?: T;
+  horaires?:
+    | T
+    | {
+        jours?: T;
+        ouverture?: T;
+        fermeture?: T;
+        id?: T;
+      };
+  noteGoogle?: T;
+  nombreAvis?: T;
+  lienAvis?: T;
+  facebook?: T;
+  instagram?: T;
+  itineraire?: T;
+  latitude?: T;
+  longitude?: T;
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seo_select".
+ */
+export interface SeoSelect<T extends boolean = true> {
+  titre?: T;
+  description?: T;
+  image?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
