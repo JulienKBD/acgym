@@ -44,6 +44,9 @@ export function afficherHeure(heure: string): string {
 export const jourReunion = (instant: Date) =>
   new Date(instant.getTime() + DECALAGE).toISOString().slice(0, 10)
 
+/** Payload range une date sans heure à midi UTC : « 2026-12-13 » → « 2026-12-13T12:00:00.000Z ». */
+export const dateDuJour = (jour: string) => `${jour}T12:00:00.000Z`
+
 export const jourDeSemaine = (jour: string): Jour =>
   JOURS[(new Date(`${jour}T00:00:00Z`).getUTCDay() + 6) % 7]!
 

@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { dateDuJour, jourReunion } from '../../lib/temps'
 import { equipe, publie } from '../acces'
 import { champAdresse, champCase, champJour, champPhoto, collectionPubliee } from '../champs'
 
@@ -51,7 +52,7 @@ export const Articles: CollectionConfig = {
       name: 'date',
       label: 'Date de l’article',
       required: true,
-      defaultValue: () => new Date().toISOString(),
+      defaultValue: () => dateDuJour(jourReunion(new Date())),
       admin: { position: 'sidebar' },
     }),
     {

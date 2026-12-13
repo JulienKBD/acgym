@@ -1,5 +1,5 @@
 import type { Payload } from 'payload'
-import { beforeAll, describe, expect, test } from 'vitest'
+import { beforeAll, describe, expect, test, vi } from 'vitest'
 import type { Cours, TypeCours } from '@/payload-types'
 import { demarrerPayload, erreursDe } from './aides'
 import { liaisonsDeTest } from './payload.config'
@@ -157,6 +157,12 @@ describe('articles', () => {
       draft: true,
     })
     expect(renomme.slug).toBe('s-entrainer-a-4h')
+  })
+
+  test('écrit à une heure du matin, il porte la date du jour au club, pas celle de la veille', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-13T21:00:00Z') })
+    const { date } = await creer({ titre: 'Nuit' }).finally(() => vi.useRealTimers())
+    expect(date).toBe('2026-12-14T12:00:00.000Z')
   })
 
   test('une adresse tapée à la main est remise au propre', async () => {
