@@ -44,6 +44,37 @@ export function afficherHeure(heure: string): string {
 export const jourReunion = (instant: Date) =>
   new Date(instant.getTime() + DECALAGE).toISOString().slice(0, 10)
 
+/** L'heure qu'il est à La Réunion, en minutes depuis minuit : 18 h 30 → 1110. */
+export const minutesReunion = (instant: Date) =>
+  Math.floor(((instant.getTime() + DECALAGE) % 86_400_000) / 60_000)
+
+/** L'heure qu'il est à La Réunion, comme on la dit : « 22h14 », « 0h05 », « 4h ». */
+export function afficherMoment(instant: Date): string {
+  const mins = minutesReunion(instant)
+  return `${Math.floor(mins / 60)}h${mins % 60 ? deuxChiffres(mins % 60) : ''}`
+}
+
+const MOIS = [
+  'janvier',
+  'février',
+  'mars',
+  'avril',
+  'mai',
+  'juin',
+  'juillet',
+  'août',
+  'septembre',
+  'octobre',
+  'novembre',
+  'décembre',
+]
+
+/** « 2027-01-01 » → « 1er janvier ». `Intl` écrit « 1 janvier ». */
+export function afficherDate(jour: string): string {
+  const [, mois, quantieme] = jour.split('-').map(Number)
+  return `${quantieme === 1 ? '1er' : quantieme} ${MOIS[mois! - 1]}`
+}
+
 /** Payload range une date sans heure à midi UTC : « 2026-12-13 » → « 2026-12-13T12:00:00.000Z ». */
 export const dateDuJour = (jour: string) => `${jour}T12:00:00.000Z`
 

@@ -2,6 +2,8 @@ import { describe, expect, test } from 'vitest'
 import { formaterPrix, UNITES } from '@/lib/prix'
 import { afficherTelephone, lireTelephone } from '@/lib/telephone'
 import {
+  afficherDate,
+  afficherMoment,
   afficherHeure,
   instantReunion,
   jourDeSemaine,
@@ -120,6 +122,22 @@ describe('dates à La Réunion (UTC+4 toute l’année)', () => {
   test('jour de la semaine', () => {
     expect(jourDeSemaine('2026-12-13')).toBe('dimanche')
     expect(jourDeSemaine('2026-12-14')).toBe('lundi')
+  })
+})
+
+describe('dates et heures en toutes lettres', () => {
+  test.each([
+    ['2026-12-14', '22:14', '22h14'],
+    ['2026-12-14', '00:05', '0h05'],
+    ['2026-12-14', '04:00', '4h'],
+    ['2026-12-14', '00:00', '0h'],
+  ])('le %s à %s : « %s »', (jour, heure, attendu) => {
+    expect(afficherMoment(instantReunion(jour, heure))).toBe(attendu)
+  })
+
+  test('le premier du mois s’écrit « 1er »', () => {
+    expect(afficherDate('2027-01-01')).toBe('1er janvier')
+    expect(afficherDate('2026-08-31')).toBe('31 août')
   })
 })
 
