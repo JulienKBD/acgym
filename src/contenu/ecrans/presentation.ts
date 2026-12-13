@@ -1,8 +1,15 @@
 import type { Config, Plugin } from 'payload'
 
+/** Le bouton « Aperçu » montre cette page, brouillons compris (`src/site/lecture.ts`). */
+export const apercuDe = (page: string) => `${page}?apercu=1`
+
+const boutonApercu = {
+  edit: { PreviewButton: '/contenu/ecrans/BoutonApercu#BoutonApercu' },
+}
+
 /**
  * Corrige ce qui gêne quelqu'un dont ce n'est pas le métier : onglet « API », listes coupées à dix
- * lignes alors qu'on les trie en les faisant glisser.
+ * lignes alors qu'on les trie en les faisant glisser, aperçu caché derrière une icône.
  */
 export const simplifierLesEcrans: Plugin = (config) => ({
   ...config,
@@ -10,13 +17,18 @@ export const simplifierLesEcrans: Plugin = (config) => ({
     ...collection,
     admin: {
       ...collection.admin,
+      ...(collection.admin?.preview ? { components: boutonApercu } : {}),
       hideAPIURL: true,
       pagination: { defaultLimit: 50, limits: [50, 100] },
     },
   })),
   globals: config.globals?.map((reglage) => ({
     ...reglage,
-    admin: { ...reglage.admin, hideAPIURL: true },
+    admin: {
+      ...reglage.admin,
+      ...(reglage.admin?.preview ? { components: { elements: boutonApercu.edit } } : {}),
+      hideAPIURL: true,
+    },
   })),
 })
 

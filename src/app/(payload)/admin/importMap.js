@@ -1,6 +1,7 @@
 import { CelluleTelephone as CelluleTelephone_abce774e0ecad136da2c75e1400e9358 } from '../../../contenu/ecrans/Cellules'
 import { CellulePrix as CellulePrix_abce774e0ecad136da2c75e1400e9358 } from '../../../contenu/ecrans/Cellules'
 import { NomDeLigne as NomDeLigne_5eab909dc4f1eac7c0fc0d733cd2b6e0 } from '../../../contenu/ecrans/NomDeLigne'
+import { BoutonApercu as BoutonApercu_138d37dc95430d28b903178d73dd8928 } from '../../../contenu/ecrans/BoutonApercu'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { LexicalDiffComponent as LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -24,6 +25,7 @@ export const importMap = {
   "/contenu/ecrans/Cellules#CelluleTelephone": CelluleTelephone_abce774e0ecad136da2c75e1400e9358,
   "/contenu/ecrans/Cellules#CellulePrix": CellulePrix_abce774e0ecad136da2c75e1400e9358,
   "/contenu/ecrans/NomDeLigne#NomDeLigne": NomDeLigne_5eab909dc4f1eac7c0fc0d733cd2b6e0,
+  "/contenu/ecrans/BoutonApercu#BoutonApercu": BoutonApercu_138d37dc95430d28b903178d73dd8928,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#LexicalDiffComponent": LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e,

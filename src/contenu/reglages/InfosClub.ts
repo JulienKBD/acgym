@@ -9,6 +9,7 @@ import {
   champTelephone,
   reglagePublie,
 } from '../champs'
+import { apercuDe } from '../ecrans/presentation'
 
 const uneDecimale: NumberFieldSingleValidation = (valeur, options) =>
   typeof valeur === 'number' && Math.abs(valeur * 10 - Math.round(valeur * 10)) > 1e-6
@@ -20,7 +21,11 @@ export const InfosClub: GlobalConfig = {
   typescript: { interface: 'InfosClub' },
   label: 'Coordonnées et horaires',
   ...reglagePublie,
-  admin: { group: 'Contenu du site', hidden: masqueSauf('admin', 'gerant') },
+  admin: {
+    group: 'Contenu du site',
+    hidden: masqueSauf('admin', 'gerant'),
+    preview: () => apercuDe('/'),
+  },
   access: { read: publie, update: direction },
   fields: [
     { name: 'rue', label: 'Numéro et rue', type: 'text', required: true },

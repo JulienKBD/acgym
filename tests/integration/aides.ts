@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { getPayload, type File, type Migration, type Payload } from 'payload'
+import { getPayload, handleEndpoints, type File, type Migration, type Payload } from 'payload'
 import { afterAll } from 'vitest'
 import { migrations } from '@/migrations'
 import type { Role } from '@/contenu/acces'
@@ -49,6 +49,19 @@ export async function creerEquipe(payload: Payload): Promise<Record<Role, Membre
     gerant: await creerMembre(payload, 'gerant'),
     accueil: await creerMembre(payload, 'accueil'),
   }
+}
+
+/** Le cookie que reçoit un navigateur en se connectant au back-office. */
+export async function seConnecter(role: Role): Promise<string> {
+  const reponse = await handleEndpoints({
+    config,
+    request: new Request('http://localhost/api/utilisateurs/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: `${role}@exemple.re`, password: MOT_DE_PASSE }),
+    }),
+  })
+  return reponse.headers.get('Set-Cookie')?.split(';')[0] ?? ''
 }
 
 /** Une photo de `tests/images`, telle que Payload la reçoit d'un navigateur. */

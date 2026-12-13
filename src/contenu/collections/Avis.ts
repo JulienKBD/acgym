@@ -2,6 +2,7 @@ import type { CollectionConfig, NumberFieldSingleValidation } from 'payload'
 import { number } from 'payload/shared'
 import { equipe, publie } from '../acces'
 import { champCase, champJour, champPhoto, collectionPubliee } from '../champs'
+import { apercuDe } from '../ecrans/presentation'
 
 const noteEntiere: NumberFieldSingleValidation = (valeur, options) =>
   typeof valeur === 'number' && !Number.isInteger(valeur)
@@ -18,6 +19,7 @@ export const Avis: CollectionConfig = {
     useAsTitle: 'prenom',
     defaultColumns: ['prenom', 'note', 'texte', 'misEnAvant', '_status'],
     group: 'Contenu du site',
+    preview: () => apercuDe('/'),
     description: 'Uniquement de vrais avis, publiés avec l’accord de la personne.',
   },
   access: { read: publie, create: equipe, update: equipe, delete: equipe },

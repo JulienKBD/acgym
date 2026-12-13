@@ -113,9 +113,20 @@ describe('pages publiques', () => {
 
     expect(recu.adresse).toBe(`${SITE}/recu?apercu=1`)
     expect(recu.entetes.cookie).toBe('payload-token=secret')
+    expect(recu.entetes['x-apercu']).toBe('1')
     expect(reponse.headers.get('Cache-Control')).toBe('private, no-store')
     expect(reponse.headers.get('Cloudflare-CDN-Cache-Control')).toBeNull()
     expect(reponse.headers.get('X-Robots-Tag')).toBe('noindex, nofollow')
+  })
+
+  test('un visiteur ne peut pas demander l’aperçu dans le dos du cache', async () => {
+    const reponse = await demander(`${SITE}/recu`, {
+      headers: { 'x-apercu': '1', Cookie: 'payload-token=secret' },
+    })
+    const recu = (await reponse.json()) as { entetes: Record<string, string> }
+
+    expect(Object.keys(recu.entetes)).not.toContain('x-apercu')
+    expect(Object.keys(recu.entetes)).not.toContain('cookie')
   })
 
   test('une page introuvable est gardée une minute', async () => {

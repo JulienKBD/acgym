@@ -91,6 +91,9 @@ export const JAMAIS_EN_CACHE = 'private, no-store'
 /** Sert à marquer toutes les pages publiques comme périmées, d'un coup (`src/cache.ts`). */
 export const ETIQUETTE_PAGES = 'site'
 
+/** Dit aux pages que l'adresse se termine par « ?apercu=1 ». Seule la porte le pose. */
+export const EN_TETE_APERCU = 'x-apercu'
+
 export type Habillage = {
   csp: string
   /** Consigne pour le cache de Cloudflare. Sans elle, la réponse n'est gardée nulle part. */

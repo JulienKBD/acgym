@@ -1,6 +1,7 @@
 import type { CheckboxField, GlobalConfig } from 'payload'
 import { direction, masqueSauf, publie } from '../acces'
 import { champListe, champPhoto, reglagePublie } from '../champs'
+import { apercuDe } from '../ecrans/presentation'
 
 const section = (name: string, label: string): CheckboxField => ({
   name,
@@ -14,7 +15,11 @@ export const Accueil: GlobalConfig = {
   typescript: { interface: 'Accueil' },
   label: 'Page d’accueil',
   ...reglagePublie,
-  admin: { group: 'Contenu du site', hidden: masqueSauf('admin', 'gerant') },
+  admin: {
+    group: 'Contenu du site',
+    hidden: masqueSauf('admin', 'gerant'),
+    preview: () => apercuDe('/'),
+  },
   access: { read: publie, update: direction },
   fields: [
     {

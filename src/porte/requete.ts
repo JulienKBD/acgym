@@ -1,6 +1,6 @@
 import { verifierAcces } from './acces'
 import { classer } from './classement'
-import { CSP_FERMEE, cspAdmin, cspPage, habiller } from './entetes'
+import { CSP_FERMEE, cspAdmin, cspPage, EN_TETE_APERCU, habiller } from './entetes'
 import { etiquette, sansMoteurNext } from './nettoyage'
 import * as secours from './pages-de-secours'
 
@@ -90,7 +90,7 @@ async function repondrePage({ requete, url, env, demander }: Contexte): Promise<
   }
 
   const reponse = await demander(
-    apercu ? sansNavigationNext(requete) : demandeAnonyme(url.origin + url.pathname, url.host),
+    apercu ? demandeApercu(requete) : demandeAnonyme(url.origin + url.pathname, url.host),
   )
 
   if (reponse.status !== 200) {
@@ -185,13 +185,14 @@ const demandeAnonyme = (adresse: string, host: string) =>
   new Request(adresse, { headers: { Accept: 'text/html', Host: host } })
 
 /** Aperçu avant publication : la session de l'équipe est utile, la navigation interne de Next non. */
-function sansNavigationNext(requete: Request): Request {
+function demandeApercu(requete: Request): Request {
   const entetes = new Headers(requete.headers)
   for (const nom of [...entetes.keys()]) {
     if (nom === 'rsc' || nom.startsWith('next-') || nom.startsWith('x-middleware-')) {
       entetes.delete(nom)
     }
   }
+  entetes.set(EN_TETE_APERCU, '1')
   return new Request(requete.url, { headers: entetes })
 }
 

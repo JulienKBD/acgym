@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { direction, masqueSauf, publie } from '../acces'
 import { champPhoto, collectionPubliee } from '../champs'
+import { apercuDe } from '../ecrans/presentation'
 
 export const Coachs: CollectionConfig = {
   slug: 'coachs',
@@ -13,6 +14,7 @@ export const Coachs: CollectionConfig = {
     defaultColumns: ['nom', 'specialites', '_status'],
     group: 'Contenu du site',
     hidden: masqueSauf('admin', 'gerant'),
+    preview: () => apercuDe('/'),
   },
   access: { read: publie, create: direction, update: direction, delete: direction },
   fields: [

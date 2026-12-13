@@ -2,6 +2,7 @@ import type { CollectionConfig, NumberFieldSingleValidation } from 'payload'
 import { number } from 'payload/shared'
 import { direction, masqueSauf, publie } from '../acces'
 import { champCase, champListe, collectionPubliee } from '../champs'
+import { apercuDe } from '../ecrans/presentation'
 
 const prixCorrect: NumberFieldSingleValidation = (valeur, options) => {
   if (typeof valeur === 'number') {
@@ -31,6 +32,7 @@ export const Formules: CollectionConfig = {
     defaultColumns: ['nom', 'prix', 'unite', 'miseEnAvant', '_status'],
     group: 'Tarifs et promos',
     hidden: masqueSauf('admin', 'gerant'),
+    preview: () => apercuDe('/formules'),
     description:
       'Sur le site, l’ordre est celui de la liste : fais glisser les lignes pour le changer.',
   },

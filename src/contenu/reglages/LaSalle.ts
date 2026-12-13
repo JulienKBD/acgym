@@ -1,13 +1,18 @@
 import type { GlobalConfig } from 'payload'
 import { direction, masqueSauf, publie } from '../acces'
 import { champListe, champPhoto, reglagePublie } from '../champs'
+import { apercuDe } from '../ecrans/presentation'
 
 export const LaSalle: GlobalConfig = {
   slug: 'la-salle',
   typescript: { interface: 'LaSalle' },
   label: 'La salle',
   ...reglagePublie,
-  admin: { group: 'Contenu du site', hidden: masqueSauf('admin', 'gerant') },
+  admin: {
+    group: 'Contenu du site',
+    hidden: masqueSauf('admin', 'gerant'),
+    preview: () => apercuDe('/'),
+  },
   access: { read: publie, update: direction },
   fields: [
     {

@@ -1,6 +1,7 @@
 import type { GlobalConfig } from 'payload'
 import { direction, masqueSauf, publie } from '../acces'
 import { champCase, champDernierJour, champJour, reglagePublie } from '../champs'
+import { apercuDe } from '../ecrans/presentation'
 
 export const PAGES_DU_SITE = [
   { value: '/essai', label: 'Réserver un essai' },
@@ -19,6 +20,7 @@ export const BandeauPromo: GlobalConfig = {
   admin: {
     group: 'Tarifs et promos',
     hidden: masqueSauf('admin', 'gerant'),
+    preview: () => apercuDe('/'),
     description:
       'Une ligne en haut de toutes les pages. Elle apparaît et disparaît toute seule aux dates choisies.',
   },
