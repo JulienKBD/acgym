@@ -6,7 +6,7 @@ import { r2Storage } from '@payloadcms/storage-r2'
 import { fr } from '@payloadcms/translations/languages/fr'
 import { buildConfig } from 'payload'
 import type { Liaisons } from '../liaisons'
-import { Medias } from './collections/Medias'
+import { creerMedias } from './collections/Medias'
 import { Utilisateurs } from './collections/Utilisateurs'
 import { journalJson } from './journal'
 
@@ -23,12 +23,13 @@ export const construireConfig = ({ D1, R2 }: Liaisons) =>
       meta: { titleSuffix: ' · AC GYM' },
     },
     i18n: { supportedLanguages: { fr }, fallbackLanguage: 'fr' },
-    collections: [Medias, Utilisateurs],
+    collections: [creerMedias(R2), Utilisateurs],
     editor: lexicalEditor(),
     graphQL: { disable: true },
     telemetry: false,
     logger: process.env.NODE_ENV === 'production' ? journalJson : undefined,
-    upload: { limits: { fileSize: 20_000_000 }, abortOnLimit: true },
+    // La limite utile, avec un message clair, est dans Medias. Celle-ci protège la mémoire du Worker.
+    upload: { limits: { fileSize: 30_000_000 }, abortOnLimit: true },
     db: sqliteD1Adapter({
       binding: D1,
       migrationDir: path.join(src, 'migrations'),

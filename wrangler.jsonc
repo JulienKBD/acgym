@@ -16,6 +16,7 @@
     },
   ],
   "r2_buckets": [{ "binding": "R2", "bucket_name": "acgym-medias" }],
+  "images": { "binding": "IMAGES" },
 
   "vars": {
     // Adresse officielle, sans barre finale. Vide : le site reste caché à Google.

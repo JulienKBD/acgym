@@ -127,6 +127,7 @@ export interface Media {
    * Décris ce qu’on voit, en une phrase. Elle est lue aux personnes aveugles et par Google.
    */
   alt: string;
+  version?: string | null;
   _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -244,6 +245,7 @@ export interface PayloadMigration {
  */
 export interface MediasSelect<T extends boolean = true> {
   alt?: T;
+  version?: T;
   _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;

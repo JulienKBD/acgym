@@ -1,9 +1,9 @@
 import { getCloudflareContext } from '@opennextjs/cloudflare'
 
-/** Ce que Cloudflare met à disposition du code : la base de données et le stockage de fichiers. */
-export type Liaisons = { D1: D1Database; R2: R2Bucket }
+/** Ce que Cloudflare met à disposition du code : base de données, fichiers, redimensionnement. */
+export type Liaisons = Pick<Cloudflare.Env, 'D1' | 'R2' | 'IMAGES'>
 
-const dansLeWorker = () => globalThis.navigator?.userAgent === 'Cloudflare-Workers'
+export const dansLeWorker = () => globalThis.navigator?.userAgent === 'Cloudflare-Workers'
 
 /**
  * Trouve la base et le stockage selon l'endroit où tourne le code : dans le Worker, pendant
@@ -12,7 +12,8 @@ const dansLeWorker = () => globalThis.navigator?.userAgent === 'Cloudflare-Worke
 export async function obtenirLiaisons(): Promise<Liaisons> {
   if (dansLeWorker()) {
     const { env } = await getCloudflareContext({ async: true })
-    return env
+    // OpenNext déclare IMAGES facultatif ; wrangler.jsonc le fournit toujours.
+    return env as Cloudflare.Env
   }
   if (process.env.NEXT_PHASE === 'phase-production-build') {
     return liaisonsInterdites
@@ -38,7 +39,11 @@ const interdire = (nom: string) =>
     },
   )
 
-const liaisonsInterdites = { D1: interdire('D1'), R2: interdire('R2') } as Liaisons
+const liaisonsInterdites = {
+  D1: interdire('D1'),
+  R2: interdire('R2'),
+  IMAGES: interdire('IMAGES'),
+} as Liaisons
 
 async function liaisonsDeWrangler(): Promise<Liaisons> {
   // Le nom est masqué pour que le bundler n'embarque pas Wrangler dans le Worker. La forme compte :
@@ -46,7 +51,7 @@ async function liaisonsDeWrangler(): Promise<Liaisons> {
   const wrangler = (await import(
     /* webpackIgnore: true */ '__wrangler'.replaceAll('_', '')
   )) as typeof import('wrangler')
-  const { env } = await wrangler.getPlatformProxy<CloudflareEnv>({
+  const { env } = await wrangler.getPlatformProxy<Cloudflare.Env>({
     configPath: process.env.CONFIG_WRANGLER,
     remoteBindings: Boolean(process.env.CONFIG_WRANGLER),
   })

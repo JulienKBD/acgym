@@ -19,6 +19,13 @@
           "notNull": true,
           "autoincrement": false
         },
+        "version": {
+          "name": "version",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
         "_objectkey": {
           "name": "_objectkey",
           "type": "text",
@@ -777,6 +784,6 @@
   "internal": {
     "indexes": {}
   },
-  "id": "31d6f15d-1b10-4a77-8a76-3d008c3d73bd",
+  "id": "195d276d-3d0b-4f18-9520-743824f65a34",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }
