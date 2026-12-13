@@ -17,6 +17,19 @@ export async function demarrerPayload(): Promise<Payload> {
   return payload
 }
 
+/** Les messages de saisie, tels que la personne les lit sous chaque champ. */
+export async function erreursDe(operation: Promise<unknown>): Promise<Record<string, string>> {
+  try {
+    await operation
+  } catch (erreur) {
+    const { errors = [] } = (erreur as { data?: { errors?: { path: string; message: string }[] } })
+      .data ?? { errors: [] }
+    if (errors.length === 0) throw erreur
+    return Object.fromEntries(errors.map(({ path, message }) => [path, message]))
+  }
+  return {}
+}
+
 export const MOT_DE_PASSE = 'un-mot-de-passe-long'
 
 export type Membre = Utilisateur & { collection: 'utilisateurs' }

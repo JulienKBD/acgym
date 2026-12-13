@@ -67,6 +67,12 @@ describe('téléphone', () => {
     expect(afficherTelephone('+262692123456')).toBe('0692 12 34 56')
     expect(afficherTelephone('+33612345678')).toBe('06 12 34 56 78')
   })
+
+  test('se comprend toujours une fois affiché : c’est sous cette forme qu’il est rangé', () => {
+    for (const numero of ['+262262100389', '+262692123456', '+262639123456', '+33612345678']) {
+      expect(lireTelephone(afficherTelephone(numero))).toBe(numero)
+    }
+  })
 })
 
 describe('heures', () => {

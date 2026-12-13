@@ -1,6 +1,6 @@
 import type { CheckboxField, GlobalConfig } from 'payload'
 import { direction, masqueSauf, publie } from '../acces'
-import { champPhoto, reglagePublie } from '../champs'
+import { champListe, champPhoto, reglagePublie } from '../champs'
 
 const section = (name: string, label: string): CheckboxField => ({
   name,
@@ -36,11 +36,10 @@ export const Accueil: GlobalConfig = {
               label: 'Grande photo',
               admin: { description: 'Affichée en noir et blanc, derrière le titre.' },
             }),
-            {
+            champListe({
               name: 'chiffres',
               label: 'Chiffres clés',
               labels: { singular: 'Chiffre', plural: 'Chiffres' },
-              type: 'array',
               maxRows: 4,
               admin: {
                 description: 'La note Google s’ajoute toute seule quand elle est renseignée.',
@@ -68,17 +67,16 @@ export const Accueil: GlobalConfig = {
                   ],
                 },
               ],
-            },
+            }),
           ],
         },
         {
           label: 'Objectifs',
           fields: [
-            {
+            champListe({
               name: 'objectifs',
               label: 'Ton objectif',
               labels: { singular: 'Objectif', plural: 'Objectifs' },
-              type: 'array',
               maxRows: 4,
               fields: [
                 { name: 'titre', label: 'Titre', type: 'text', required: true, maxLength: 30 },
@@ -90,17 +88,16 @@ export const Accueil: GlobalConfig = {
                   maxLength: 160,
                 },
               ],
-            },
+            }),
           ],
         },
         {
           label: 'Comment ça marche',
           fields: [
-            {
+            champListe({
               name: 'etapes',
               label: 'Étapes',
               labels: { singular: 'Étape', plural: 'Étapes' },
-              type: 'array',
               maxRows: 3,
               fields: [
                 { name: 'titre', label: 'Titre', type: 'text', required: true, maxLength: 30 },
@@ -112,7 +109,7 @@ export const Accueil: GlobalConfig = {
                   maxLength: 160,
                 },
               ],
-            },
+            }),
           ],
         },
         {

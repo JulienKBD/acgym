@@ -1,4 +1,6 @@
 import type {
+  ArrayField,
+  CheckboxField,
   CollectionConfig,
   DateField,
   GlobalConfig,
@@ -7,7 +9,7 @@ import type {
   UploadField,
 } from 'payload'
 import { JOURS, lireHeure } from '../lib/temps'
-import { lireTelephone } from '../lib/telephone'
+import { afficherTelephone, lireTelephone } from '../lib/telephone'
 import { enAdresse } from '../lib/texte'
 
 const HISTORIQUE = 20
@@ -31,6 +33,23 @@ type Champ<Type extends { admin?: object }> = {
 
 /** Les autres champs de la même ligne, tels que la personne vient de les remplir. */
 type Voisins = Record<string, unknown>
+
+/** Des lignes à ajouter, trier et supprimer. Repliées, elles affichent leur contenu. */
+export const champListe = (champ: Omit<ArrayField, 'type'>): ArrayField => ({
+  ...champ,
+  type: 'array',
+  admin: {
+    ...champ.admin,
+    components: { RowLabel: '/contenu/ecrans/NomDeLigne#NomDeLigne' },
+  },
+})
+
+/** Une case, décochée au départ. */
+export const champCase = (champ: Omit<CheckboxField, 'type'>): CheckboxField => ({
+  ...champ,
+  type: 'checkbox',
+  defaultValue: false,
+})
 
 /** Une date sans heure. Payload la range à midi UTC : ses dix premiers caractères donnent le jour. */
 export const champJour = (champ: Champ<DateField> & Partial<DateField>): DateField => ({
@@ -76,6 +95,7 @@ export const champJours = (champ: Champ<SelectField>): SelectField => ({
   options: OPTIONS_JOURS,
 })
 
+/** Rangé comme on le lit, « 0692 12 34 56 », quelle que soit la façon de l'écrire. */
 export const champTelephone = (champ: Champ<TextField>): TextField => ({
   ...champ,
   type: 'text',
@@ -83,7 +103,14 @@ export const champTelephone = (champ: Champ<TextField>): TextField => ({
     (!valeur && !champ.required) || lireTelephone(valeur ?? '')
       ? true
       : 'Ce numéro ne ressemble pas à un téléphone. Exemple : 0692 12 34 56.',
-  hooks: { beforeValidate: [({ value }) => lireTelephone(String(value ?? '')) ?? value] },
+  hooks: {
+    beforeValidate: [
+      ({ value }) => {
+        const numero = lireTelephone(String(value ?? ''))
+        return numero ? afficherTelephone(numero) : value
+      },
+    ],
+  },
 })
 
 type ChampPhoto = Extract<UploadField, { relationTo: string }>

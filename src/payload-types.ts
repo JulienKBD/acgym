@@ -275,7 +275,7 @@ export interface Fermeture {
   createdAt: string;
 }
 /**
- * Fais glisser les lignes pour changer l’ordre d’affichage sur le site.
+ * Sur le site, l’ordre est celui de la liste : fais glisser les lignes pour le changer.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "formules".
@@ -342,7 +342,7 @@ export interface Avis {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Fais glisser les lignes pour changer l’ordre. La première rassure le plus.
+ * Sur le site, l’ordre est celui de la liste : fais glisser les lignes pour le changer.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "faq".

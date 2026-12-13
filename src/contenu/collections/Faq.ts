@@ -12,7 +12,8 @@ export const Faq: CollectionConfig = {
     useAsTitle: 'question',
     defaultColumns: ['question', 'pages', '_status'],
     group: 'Contenu du site',
-    description: 'Fais glisser les lignes pour changer l’ordre. La première rassure le plus.',
+    description:
+      'Sur le site, l’ordre est celui de la liste : fais glisser les lignes pour le changer.',
   },
   access: { read: publie, create: equipe, update: equipe, delete: equipe },
   fields: [

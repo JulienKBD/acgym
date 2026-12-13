@@ -1,7 +1,7 @@
 import type { GlobalConfig } from 'payload'
 import { minutes } from '../../lib/temps'
 import { direction, equipe, masqueSauf } from '../acces'
-import { champHeure, champJours, heureVoisine } from '../champs'
+import { champHeure, champJours, champListe, heureVoisine } from '../champs'
 
 /** Lu par le site sans passer par l'API publique : l'adresse de notification doit rester privée. */
 export const CreneauxEssai: GlobalConfig = {
@@ -17,11 +17,10 @@ export const CreneauxEssai: GlobalConfig = {
   },
   access: { read: equipe, update: direction },
   fields: [
-    {
+    champListe({
       name: 'plages',
       label: 'Quand peut-on venir essayer ?',
       labels: { singular: 'Plage', plural: 'Plages' },
-      type: 'array',
       fields: [
         champJours({ name: 'jours', label: 'Jours' }),
         {
@@ -48,7 +47,7 @@ export const CreneauxEssai: GlobalConfig = {
           ],
         },
       ],
-    },
+    }),
     {
       type: 'row',
       fields: [

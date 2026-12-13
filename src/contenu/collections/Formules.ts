@@ -1,7 +1,7 @@
 import type { CollectionConfig, NumberFieldSingleValidation } from 'payload'
 import { number } from 'payload/shared'
 import { direction, masqueSauf, publie } from '../acces'
-import { collectionPubliee } from '../champs'
+import { champCase, champListe, collectionPubliee } from '../champs'
 
 const prixCorrect: NumberFieldSingleValidation = (valeur, options) => {
   if (typeof valeur === 'number') {
@@ -31,7 +31,8 @@ export const Formules: CollectionConfig = {
     defaultColumns: ['nom', 'prix', 'unite', 'miseEnAvant', '_status'],
     group: 'Tarifs et promos',
     hidden: masqueSauf('admin', 'gerant'),
-    description: 'Fais glisser les lignes pour changer l’ordre d’affichage sur le site.',
+    description:
+      'Sur le site, l’ordre est celui de la liste : fais glisser les lignes pour le changer.',
   },
   access: { read: publie, create: direction, update: direction, delete: direction },
   fields: [
@@ -45,7 +46,11 @@ export const Formules: CollectionConfig = {
           type: 'number',
           required: true,
           validate: prixCorrect,
-          admin: { step: 0.01, width: '50%' },
+          admin: {
+            step: 0.01,
+            width: '50%',
+            components: { Cell: '/contenu/ecrans/Cellules#CellulePrix' },
+          },
         },
         {
           name: 'unite',
@@ -92,12 +97,11 @@ export const Formules: CollectionConfig = {
         },
       ],
     },
-    {
+    champCase({
       name: 'miseEnAvant',
       label: 'Mettre cette formule en avant',
-      type: 'checkbox',
       admin: { description: 'À réserver à une seule formule, sinon plus rien ne ressort.' },
-    },
+    }),
     {
       name: 'badge',
       label: 'Petite étiquette',
@@ -107,14 +111,13 @@ export const Formules: CollectionConfig = {
         description: 'Facultatif. Exemple : « Meilleur prix ». Uniquement ce qui est vrai.',
       },
     },
-    {
+    champListe({
       name: 'avantages',
       label: 'Ce qui est compris',
       labels: { singular: 'Avantage', plural: 'Avantages' },
-      type: 'array',
       maxRows: 8,
       fields: [{ name: 'texte', label: 'Texte', type: 'text', required: true, maxLength: 80 }],
-    },
+    }),
     {
       name: 'conditions',
       label: 'Conditions',

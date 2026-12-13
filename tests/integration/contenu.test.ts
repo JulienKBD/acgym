@@ -1,7 +1,7 @@
 import type { Payload } from 'payload'
 import { beforeAll, describe, expect, test } from 'vitest'
 import type { Cours, TypeCours } from '@/payload-types'
-import { demarrerPayload } from './aides'
+import { demarrerPayload, erreursDe } from './aides'
 import { liaisonsDeTest } from './payload.config'
 
 let payload: Payload
@@ -9,19 +9,6 @@ let payload: Payload
 beforeAll(async () => {
   payload = await demarrerPayload()
 })
-
-/** Les messages de saisie, tels que la personne les lit sous chaque champ. */
-async function erreursDe(operation: Promise<unknown>): Promise<Record<string, string>> {
-  try {
-    await operation
-  } catch (erreur) {
-    const { errors = [] } = (erreur as { data?: { errors?: { path: string; message: string }[] } })
-      .data ?? { errors: [] }
-    if (errors.length === 0) throw erreur
-    return Object.fromEntries(errors.map(({ path, message }) => [path, message]))
-  }
-  return {}
-}
 
 const publiee = { _status: 'published' as const }
 
@@ -186,8 +173,17 @@ describe('demandes d’essai', () => {
   const creer = (valeurs: object) =>
     payload.create({ collection: 'demandes-essai', data: { ...demande, ...valeurs } as never })
 
-  test('le téléphone est rangé au format international, le statut part de « réservé »', async () => {
-    expect(await creer({})).toMatchObject({ telephone: '+262692123456', statut: 'reserve' })
+  test('le téléphone est toujours rangé de la même façon, celle qu’on lit', async () => {
+    for (const telephone of ['0692123456', '+262 692 12 34 56', '0692.12.34.56']) {
+      expect(await creer({ telephone })).toMatchObject({ telephone: '0692 12 34 56' })
+    }
+    expect(await creer({ telephone: '+33612345678' })).toMatchObject({
+      telephone: '06 12 34 56 78',
+    })
+  })
+
+  test('une nouvelle demande est « réservée »', async () => {
+    expect(await creer({})).toMatchObject({ statut: 'reserve' })
   })
 
   test('un numéro impossible est refusé', async () => {
@@ -226,7 +222,7 @@ describe('réglages', () => {
         ...publiee,
       },
     })
-    expect(infos.telephone).toBe('+262262100389')
+    expect(infos.telephone).toBe('0262 10 03 89')
     expect(infos.horaires?.[0]).toMatchObject({ ouverture: '04:00', fermeture: '00:00' })
   })
 

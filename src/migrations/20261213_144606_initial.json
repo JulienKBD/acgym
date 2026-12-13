@@ -943,7 +943,8 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": false,
-          "autoincrement": false
+          "autoincrement": false,
+          "default": false
         },
         "badge": {
           "name": "badge",
@@ -1159,7 +1160,8 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": false,
-          "autoincrement": false
+          "autoincrement": false,
+          "default": false
         },
         "version_badge": {
           "name": "version_badge",
@@ -1369,14 +1371,16 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": false,
-          "autoincrement": false
+          "autoincrement": false,
+          "default": false
         },
         "accord": {
           "name": "accord",
           "type": "integer",
           "primaryKey": false,
           "notNull": false,
-          "autoincrement": false
+          "autoincrement": false,
+          "default": false
         },
         "updated_at": {
           "name": "updated_at",
@@ -1537,14 +1541,16 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": false,
-          "autoincrement": false
+          "autoincrement": false,
+          "default": false
         },
         "version_accord": {
           "name": "version_accord",
           "type": "integer",
           "primaryKey": false,
           "notNull": false,
-          "autoincrement": false
+          "autoincrement": false,
+          "default": false
         },
         "version_updated_at": {
           "name": "version_updated_at",
@@ -2590,7 +2596,8 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": false,
-          "autoincrement": false
+          "autoincrement": false,
+          "default": false
         },
         "seo_titre": {
           "name": "seo_titre",
@@ -2786,7 +2793,8 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": false,
-          "autoincrement": false
+          "autoincrement": false,
+          "default": false
         },
         "version_seo_titre": {
           "name": "version_seo_titre",
@@ -4733,7 +4741,8 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": false,
-          "autoincrement": false
+          "autoincrement": false,
+          "default": false
         },
         "texte": {
           "name": "texte",
@@ -4815,7 +4824,8 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": false,
-          "autoincrement": false
+          "autoincrement": false,
+          "default": false
         },
         "version_texte": {
           "name": "version_texte",
@@ -7251,6 +7261,6 @@
   "internal": {
     "indexes": {}
   },
-  "id": "ad7819f0-58c8-476b-9344-b927a95c9791",
+  "id": "32daf05d-61dd-490d-8948-da314b46feaf",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

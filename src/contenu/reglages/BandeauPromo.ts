@@ -1,6 +1,6 @@
 import type { GlobalConfig } from 'payload'
 import { direction, masqueSauf, publie } from '../acces'
-import { champDernierJour, champJour, reglagePublie } from '../champs'
+import { champCase, champDernierJour, champJour, reglagePublie } from '../champs'
 
 export const PAGES_DU_SITE = [
   { value: '/essai', label: 'Réserver un essai' },
@@ -24,7 +24,7 @@ export const BandeauPromo: GlobalConfig = {
   },
   access: { read: publie, update: direction },
   fields: [
-    { name: 'actif', label: 'Afficher le bandeau', type: 'checkbox' },
+    champCase({ name: 'actif', label: 'Afficher le bandeau' }),
     {
       name: 'texte',
       label: 'Texte',

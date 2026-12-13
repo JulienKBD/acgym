@@ -1,0 +1,53 @@
+import type { Config, Plugin } from 'payload'
+
+/**
+ * Corrige ce qui gêne quelqu'un dont ce n'est pas le métier : onglet « API », listes coupées à dix
+ * lignes alors qu'on les trie en les faisant glisser.
+ */
+export const simplifierLesEcrans: Plugin = (config) => ({
+  ...config,
+  collections: config.collections?.map((collection) => ({
+    ...collection,
+    admin: {
+      ...collection.admin,
+      hideAPIURL: true,
+      pagination: { defaultLimit: 50, limits: [50, 100] },
+    },
+  })),
+  globals: config.globals?.map((reglage) => ({
+    ...reglage,
+    admin: { ...reglage.admin, hideAPIURL: true },
+  })),
+})
+
+/** Les rares libellés de Payload que la traduction d'origine rend mal. */
+export const LIBELLES = {
+  general: {
+    createNew: 'Ajouter',
+    createNewLabel: 'Ajouter : {{label}}',
+    creatingNewLabel: 'Nouvelle fiche : {{label}}',
+    selectValue: 'Choisis…',
+    true: 'Oui',
+    false: 'Non',
+  },
+  fields: {
+    chooseFromExisting: 'Choisir dans la liste',
+  },
+}
+
+/** Le logo du club à la place de celui de Payload. */
+export const IDENTITE = {
+  components: {
+    graphics: {
+      Logo: '/contenu/ecrans/Logo#Logo',
+      Icon: '/contenu/ecrans/Logo#Icone',
+    },
+  },
+  meta: {
+    titleSuffix: ' · AC GYM',
+    icons: [
+      { rel: 'icon', type: 'image/svg+xml', url: '/icone.svg' },
+      { rel: 'apple-touch-icon', url: '/icone-apple.png' },
+    ],
+  },
+} satisfies Config['admin']

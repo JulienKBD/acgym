@@ -14,6 +14,7 @@ import { Formules } from './collections/Formules'
 import { creerMedias } from './collections/Medias'
 import { Cours, Fermetures, TypesCours } from './collections/Planning'
 import { Utilisateurs } from './collections/Utilisateurs'
+import { IDENTITE, LIBELLES, simplifierLesEcrans } from './ecrans/presentation'
 import { editeur } from './editeur'
 import { journalJson } from './journal'
 import { rafraichirLeSite } from './rafraichir'
@@ -37,9 +38,12 @@ export const construireConfig = ({ D1, R2 }: Liaisons) =>
       avatar: 'default',
       importMap: { baseDir: src },
       dateFormat: 'dd/MM/yyyy HH:mm',
-      meta: { titleSuffix: ' · AC GYM' },
+      ...IDENTITE,
     },
-    i18n: { supportedLanguages: { fr }, fallbackLanguage: 'fr' },
+    // Le maximum que Cloudflare accepte en production. Avec le réglage d'origine (600 000), tout marche
+    // en local mais personne ne peut se connecter en ligne.
+    auth: { passwordHashIterations: 100_000 },
+    i18n: { supportedLanguages: { fr }, fallbackLanguage: 'fr', translations: { fr: LIBELLES } },
     // Le menu de l'admin suit cet ordre, du plus quotidien au plus rare.
     collections: [
       DemandesEssai,
@@ -69,5 +73,9 @@ export const construireConfig = ({ D1, R2 }: Liaisons) =>
       push: false,
     }),
     typescript: { outputFile: path.join(src, 'payload-types.ts') },
-    plugins: [r2Storage({ bucket: R2, collections: { medias: true } }), rafraichirLeSite],
+    plugins: [
+      r2Storage({ bucket: R2, collections: { medias: true } }),
+      rafraichirLeSite,
+      simplifierLesEcrans,
+    ],
   })

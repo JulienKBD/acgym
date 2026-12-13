@@ -40,7 +40,10 @@ export const DemandesEssai: CollectionConfig = {
           label: 'Téléphone',
           required: true,
           index: true,
-          admin: { width: '50%' },
+          admin: {
+            width: '50%',
+            components: { Cell: '/contenu/ecrans/Cellules#CelluleTelephone' },
+          },
         }),
       ],
     },

@@ -1,7 +1,7 @@
 import type { CollectionConfig, NumberFieldSingleValidation } from 'payload'
 import { number } from 'payload/shared'
 import { equipe, publie } from '../acces'
-import { champJour, champPhoto, collectionPubliee } from '../champs'
+import { champCase, champJour, champPhoto, collectionPubliee } from '../champs'
 
 const noteEntiere: NumberFieldSingleValidation = (valeur, options) =>
   typeof valeur === 'number' && !Number.isInteger(valeur)
@@ -78,14 +78,13 @@ export const Avis: CollectionConfig = {
       ],
     },
     champPhoto({ name: 'photo', label: 'Photo de la personne (facultatif)' }),
-    { name: 'misEnAvant', label: 'Afficher sur la page d’accueil', type: 'checkbox' },
-    {
+    champCase({ name: 'misEnAvant', label: 'Afficher sur la page d’accueil' }),
+    champCase({
       name: 'accord',
       label: 'La personne accepte que son avis soit publié sur le site',
-      type: 'checkbox',
       validate: (valeur) =>
         valeur === true ||
         'Demande l’accord de la personne, puis coche cette case pour publier son avis.',
-    },
+    }),
   ],
 }

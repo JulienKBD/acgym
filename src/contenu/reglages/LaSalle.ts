@@ -1,6 +1,6 @@
 import type { GlobalConfig } from 'payload'
 import { direction, masqueSauf, publie } from '../acces'
-import { champPhoto, reglagePublie } from '../champs'
+import { champListe, champPhoto, reglagePublie } from '../champs'
 
 export const LaSalle: GlobalConfig = {
   slug: 'la-salle',
@@ -17,11 +17,10 @@ export const LaSalle: GlobalConfig = {
       maxLength: 500,
       admin: { rows: 4 },
     },
-    {
+    champListe({
       name: 'zones',
       label: 'Zones',
       labels: { singular: 'Zone', plural: 'Zones' },
-      type: 'array',
       maxRows: 6,
       admin: { description: 'Les trois premières s’affichent aussi sur l’accueil.' },
       fields: [
@@ -43,7 +42,7 @@ export const LaSalle: GlobalConfig = {
           admin: { description: 'Écris un appareil, puis appuie sur Entrée.' },
         },
       ],
-    },
+    }),
     {
       name: 'galerie',
       label: 'Galerie de photos',

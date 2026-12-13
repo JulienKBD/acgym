@@ -1,8 +1,10 @@
 import {
   APIError,
+  ValidationError,
   type Access,
   type CollectionBeforeChangeHook,
   type CollectionBeforeDeleteHook,
+  type CollectionBeforeOperationHook,
   type CollectionConfig,
   type PayloadRequest,
 } from 'payload'
@@ -24,6 +26,16 @@ async function compter(req: PayloadRequest, autreQue?: number | string) {
 async function exigerUnAutreAdmin(req: PayloadRequest, id: number | string) {
   if (await compter(req, id)) return
   throw new APIError('Il doit rester au moins un administrateur.', 400, undefined, true)
+}
+
+const LONGUEUR_MINIMALE = 12
+
+/** Création, changement ou réinitialisation : Payload, lui, se contente de 3 caractères. */
+const exigerUnMotDePasseLong: CollectionBeforeOperationHook = ({ args, operation, req }) => {
+  const { password } = (args as { data?: { password?: string } }).data ?? {}
+  if (operation === 'login' || !password || password.length >= LONGUEUR_MINIMALE) return
+  const message = `Choisis au moins ${LONGUEUR_MINIMALE} caractères. Une petite phrase convient très bien.`
+  throw new ValidationError({ errors: [{ path: 'password', message }] }, req.t)
 }
 
 const premierCompteAdmin: CollectionBeforeChangeHook = async ({ data, operation, req }) =>
@@ -66,6 +78,7 @@ export const Utilisateurs: CollectionConfig = {
     unlock: administrateur,
   },
   hooks: {
+    beforeOperation: [exigerUnMotDePasseLong],
     beforeChange: [premierCompteAdmin, garderUnAdmin],
     beforeDelete: [refuserDeSupprimerLeDernier],
   },

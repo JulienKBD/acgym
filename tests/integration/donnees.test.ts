@@ -40,7 +40,7 @@ describe('un visiteur trouve dès le départ', () => {
     expect(infos).toMatchObject({
       rue: '8 rue Georgette Vassor',
       codePostal: '97427',
-      telephone: '+262262100389',
+      telephone: '0262 10 03 89',
       email: 'contact@acgym.re',
       facebook: 'https://www.facebook.com/AnabolicConceptGym',
       instagram: 'https://www.instagram.com/acgym.re/',

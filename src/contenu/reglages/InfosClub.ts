@@ -1,7 +1,14 @@
 import type { GlobalConfig, NumberFieldSingleValidation } from 'payload'
 import { number } from 'payload/shared'
 import { direction, masqueSauf, publie } from '../acces'
-import { champHeure, champJours, champLien, champTelephone, reglagePublie } from '../champs'
+import {
+  champHeure,
+  champJours,
+  champLien,
+  champListe,
+  champTelephone,
+  reglagePublie,
+} from '../champs'
 
 const uneDecimale: NumberFieldSingleValidation = (valeur, options) =>
   typeof valeur === 'number' && Math.abs(valeur * 10 - Math.round(valeur * 10)) > 1e-6
@@ -42,11 +49,10 @@ export const InfosClub: GlobalConfig = {
         { name: 'email', label: 'Email', type: 'email', admin: { width: '50%' } },
       ],
     },
-    {
+    champListe({
       name: 'horaires',
       label: 'Horaires d’ouverture',
       labels: { singular: 'Horaire', plural: 'Horaires' },
-      type: 'array',
       minRows: 1,
       required: true,
       admin: { description: 'Une ligne suffit si tous les jours ont les mêmes horaires.' },
@@ -68,7 +74,7 @@ export const InfosClub: GlobalConfig = {
           ],
         },
       ],
-    },
+    }),
     {
       label: 'Note Google',
       type: 'collapsible',

@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { equipe, publie } from '../acces'
-import { champAdresse, champJour, champPhoto, collectionPubliee } from '../champs'
+import { champAdresse, champCase, champJour, champPhoto, collectionPubliee } from '../champs'
 
 export const Categories: CollectionConfig = {
   slug: 'categories',
@@ -62,12 +62,11 @@ export const Articles: CollectionConfig = {
       maxLength: 60,
       admin: { position: 'sidebar' },
     },
-    {
+    champCase({
       name: 'misEnAvant',
       label: 'Afficher en grand, en haut de la page Conseils',
-      type: 'checkbox',
       admin: { position: 'sidebar' },
-    },
+    }),
     {
       name: 'seo',
       label: 'Pour Google et les réseaux sociaux',
