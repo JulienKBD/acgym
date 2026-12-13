@@ -1,0 +1,69 @@
+# Architecture du site AC GYM
+
+Pour le développeur qui reprend ce dépôt. Le **quoi** est dans [le cahier des charges](../.claude/CLAUDE.md), ce document explique le **comment** et surtout le **pourquoi**. Toutes les mesures datent du 13 décembre 2026.
+
+## En une image
+
+```
+Visiteur ──► Cache Cloudflare ──(absent ou vidé)──► Porte d'entrée ──► Next.js + Payload ──► D1 (données)
+                  ▲                                  src/porte/          src/app, src/contenu    R2 (images)
+                  │                                      │
+                  └──── vidé à chaque publication ◄──────┘◄── l'équipe publie depuis /admin
+```
+
+Un seul Worker Cloudflare porte tout : le site public, l'admin Payload et les tâches planifiées.
+
+## Les décisions, et ce qu'elles impliquent
+
+### 1. Les pages sont rendues à la demande, puis servies depuis le cache Cloudflare
+
+Next.js fabrique une page au premier passage. Cloudflare la garde et la sert ensuite sans réveiller le Worker. Publier un contenu vide ce cache.
+
+- **Pourquoi pas la génération au build (SSG/ISR) ?** Elle oblige le build à lire la base : en local, les processus de build se bloquent entre eux (`SQLITE_BUSY`), et en production il faudrait donner à la CI un accès à la base. Elle ajoute aussi deux caches à invalider dans le bon ordre. Ici, **le build ne touche jamais la base**, et il n'y a qu'un cache.
+- **Filet de sécurité :** une page en cache est rafraîchie en arrière-plan au bout de 60 secondes (`stale-while-revalidate`). Même si la purge échoue, le site se corrige tout seul.
+- **À retenir :** en local et en CI, ce cache n'existe pas. Il se teste sur un déploiement d'aperçu (en-tête `Cf-Cache-Status`).
+
+### 2. Tout est interdit de cache, sauf ce qui est explicitement public
+
+Le cache de Cloudflare ignore les cookies, et garde 2 heures toute réponse **sans** en-tête `Cache-Control`. Or l'API de Payload n'en envoie pas. Sans précaution, une liste de demandes d'essai lue par un employé pourrait être servie au visiteur suivant.
+
+La porte d'entrée pose donc `private, no-store` sur toutes les réponses, et n'ouvre le cache que pour les pages HTML publiques et les images. Cette règle est testée : **ne jamais la contourner.**
+
+### 3. Les pages publiques sont livrées sans React côté navigateur
+
+Le moteur client de Next.js pèse à lui seul 134 Ko compressés, pour un budget de 120 Ko. La porte d'entrée le retire des pages publiques, qui arrivent en HTML et CSS purs.
+
+- **Conséquence : un composant `'use client'` ne fonctionnera pas dans `src/app/(site)`.** Le lint l'interdit. L'interactivité se fait en HTML natif (`<details>`, formulaires) ou dans `src/navigateur/`, en TypeScript sans framework.
+- L'admin Payload, lui, utilise React normalement.
+- En `pnpm dev`, la porte d'entrée n'est pas active : le moteur Next est présent. Pour voir le vrai résultat, utiliser `pnpm apercu`.
+
+### 4. Sécurité des scripts (CSP)
+
+- **Pages publiques :** aucun script en ligne n'est autorisé, seulement nos fichiers, Turnstile et les statistiques Cloudflare. C'est plus strict que les empreintes prévues au départ, rendues inutiles par la décision 3.
+- **Admin :** un nonce par requête, que Next.js applique à ses propres scripts. Le thème est fixé (`admin.theme`) pour que Payload n'ajoute pas de script en ligne.
+
+### 5. Les images sont redimensionnées par Cloudflare Images, une seule fois
+
+`sharp` ne fonctionne pas sur Workers. L'original est dans R2. À la première demande d'une taille, l'image est transformée par Cloudflare Images, rangée dans R2, puis servie depuis le cache.
+
+- Les largeurs et formats sont une liste fermée, et l'adresse contient l'empreinte du fichier : personne ne peut faire exploser le quota (5 000 transformations gratuites par mois).
+- L'AVIF est limité à 1 200 px par Cloudflare. Au-delà, c'est du WebP.
+
+### 6. L'admin est protégé deux fois
+
+Cloudflare Access (code par email) filtre `/admin` et `/api`, puis Payload demande un mot de passe. La porte d'entrée revérifie elle-même le jeton d'Access. Si Access n'est pas configuré en production, **l'admin refuse tout le monde** plutôt que de s'ouvrir.
+
+### 7. Versions
+
+Payload est en version 3, sur la branche `3.x` du template officiel (la branche principale est passée à la version 4, encore en bêta). OpenNext doit être en 1.21 au minimum : les versions précédentes plantent avec Next.js 16.4.
+
+## Où trouver quoi
+
+| Dossier | Contenu |
+|---|---|
+| `src/porte/` | Porte d'entrée : sécurité, cache, accès à l'admin, tâches planifiées |
+| `src/contenu/` | Modèle de contenu Payload : collections, réglages, rôles |
+| `src/app/(site)/` | Pages publiques |
+| `src/app/(payload)/` | Admin et API de Payload (fichiers générés, ne pas modifier) |
+| `src/navigateur/` | Petits scripts envoyés au navigateur |
+| `tests/` | `unitaires`, `integration` (rôles, hooks), `porte` (moteur réel), `e2e` (navigateur) |
