@@ -15,11 +15,12 @@ describe('comptes du back-office', () => {
     await payload.create({ collection: 'utilisateurs', data: compte })
   })
 
-  test('un compte créé permet de se connecter', async () => {
+  test('un compte créé permet de se connecter, pour deux heures', async () => {
     const session = await payload.login({ collection: 'utilisateurs', data: compte })
 
     expect(session.user?.email).toBe(compte.email)
-    expect(session.token).toBeTruthy()
+    const heures = ((session.exp ?? 0) * 1000 - Date.now()) / 3_600_000
+    expect(heures).toBeCloseTo(2, 1)
   })
 
   test('la lecture d’un compte ne renvoie ni mot de passe, ni sel, ni sessions', async () => {
