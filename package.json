@@ -16,6 +16,7 @@
     "apercu": "pnpm construire && wrangler dev",
     "payload": "NODE_OPTIONS=--no-deprecation payload",
     "migrer": "pnpm payload migrate",
+    "amorcer": "node --env-file-if-exists=.env --import=tsx scripts/amorcer.ts",
     "base:neuve": "node --env-file-if-exists=.env --import=tsx scripts/remettre-a-neuf.ts",
     "en-ligne": "node scripts/en-ligne.ts",
     "types:cloudflare": "wrangler types cloudflare-env.d.ts --env-interface CloudflareEnv --strict-vars false",

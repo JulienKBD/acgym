@@ -16,10 +16,11 @@ Il faut Node 22 ou 24 (voir `.nvmrc`) et pnpm 12. Aucun compte Cloudflare n'est 
 pnpm install
 echo "PAYLOAD_SECRET=$(openssl rand -hex 32)" > .env
 pnpm migrer
+pnpm amorcer
 pnpm dev
 ```
 
-Le site est sur <http://localhost:3000>. Le premier compte se crée sur <http://localhost:3000/admin>.
+`pnpm amorcer` remplit le site avec les vrais prix, horaires et textes du club. Le site est sur <http://localhost:3000>. Le premier compte se crée sur <http://localhost:3000/admin>.
 
 ## Travailler
 
@@ -31,7 +32,7 @@ Le site est sur <http://localhost:3000>. Le premier compte se crée sur <http://
 | `pnpm e2e`             | Parcours dans un vrai navigateur, au format téléphone et ordinateur                             |
 | `pnpm lighthouse`      | Scores Lighthouse sur mobile. Échoue sous 95                                                    |
 | `pnpm budgets`         | Poids et démarrage du Worker. À lancer après `pnpm construire`                                  |
-| `pnpm base:neuve`      | Efface la base locale et la recrée                                                              |
+| `pnpm base:neuve`      | Efface la base locale et la recrée, avec les données de départ du club                          |
 | `pnpm format:corriger` | Remet les fichiers en forme                                                                     |
 
 Les parcours dans un navigateur demandent une installation, une seule fois :

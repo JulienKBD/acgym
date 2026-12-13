@@ -1,8 +1,9 @@
-/** Remplit la base des tests e2e : schéma, compte de l'équipe, une photo. */
+/** Remplit la base des tests e2e : schéma, données de départ du club, comptes de l'équipe, une photo. */
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { getPayload, type Migration } from 'payload'
 import { getPlatformProxy } from 'wrangler'
+import { amorcer } from '../../scripts/donnees/amorcer'
 import { construireConfig } from '../../src/contenu/config'
 import { migrations } from '../../src/migrations'
 import { COMPTES, DOSSIER_DES_DONNEES } from './reglages'
@@ -15,6 +16,7 @@ const cloudflare = await getPlatformProxy<Cloudflare.Env>({
 
 const payload = await getPayload({ config: construireConfig(cloudflare.env) })
 await payload.db.migrate({ migrations: migrations as unknown as Migration[] })
+await amorcer(payload)
 
 for (const data of Object.values(COMPTES)) {
   await payload.create({ collection: 'utilisateurs', data })
