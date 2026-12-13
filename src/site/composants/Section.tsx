@@ -16,7 +16,7 @@ type Props = {
 }
 
 export const Section = ({ id, titre, intro, children, className = '' }: Props) => (
-  <section id={id} aria-labelledby={`titre-${id}`} className={`py-16 md:py-28 ${className}`}>
+  <section id={id} aria-labelledby={`titre-${id}`} className={`py-14 md:py-20 ${className}`}>
     <div className="contenu">
       <h2 id={`titre-${id}`} className="text-grand">
         {titre}

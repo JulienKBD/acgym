@@ -2,7 +2,7 @@ import { expect, seConnecter, test, verifierAccessibilite } from './aides'
 import { COMPTES } from './reglages'
 
 test.describe('page publique', () => {
-  test('s’affiche sans charger un seul script', async ({ page }) => {
+  test('ne charge qu’un petit script, le nôtre', async ({ page }) => {
     const scripts: string[] = []
     page.on('request', (requete) => {
       if (requete.resourceType() === 'script') scripts.push(requete.url())
@@ -11,7 +11,9 @@ test.describe('page publique', () => {
     await page.goto('/')
 
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-    expect(scripts).toEqual([])
+    expect(scripts.map((adresse) => new URL(adresse).pathname)).toEqual([
+      expect.stringMatching(/^\/js\/site-\w+\.js$/),
+    ])
   })
 
   test('est accessible', async ({ page }) => {

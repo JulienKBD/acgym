@@ -1,0 +1,32 @@
+import type { Question } from '../../payload-types'
+import { BoutonEssai } from '../composants/Bouton'
+import { Icone } from '../composants/Icones'
+import { Volt } from '../composants/Section'
+
+/** Le titre reste à gauche, les questions défilent à droite. */
+export const Questions = ({ questions }: { questions: Question[] }) => (
+  <section id="questions" aria-labelledby="titre-questions" className="py-14 md:py-20">
+    <div className="contenu grid gap-x-16 gap-y-8 lg:grid-cols-[1fr_1.4fr]">
+      <h2 id="titre-questions" className="text-grand">
+        Tes <Volt>questions</Volt>
+      </h2>
+      <div>
+        <div className="border-b border-trait">
+          {questions.map(({ id, question, reponse }) => (
+            <details key={id} className="group border-t border-trait">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-lg font-semibold">
+                {question}
+                <Icone
+                  nom="plus"
+                  className="size-6 shrink-0 transition-transform group-open:rotate-45 motion-reduce:transition-none"
+                />
+              </summary>
+              <p className="max-w-prose pb-6 whitespace-pre-line text-discret">{reponse}</p>
+            </details>
+          ))}
+        </div>
+        <BoutonEssai emplacement="questions" className="mt-10" />
+      </div>
+    </div>
+  </section>
+)

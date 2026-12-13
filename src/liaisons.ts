@@ -51,9 +51,12 @@ async function liaisonsDeWrangler(): Promise<Liaisons> {
   const wrangler = (await import(
     /* webpackIgnore: true */ '__wrangler'.replaceAll('_', '')
   )) as typeof import('wrangler')
+  const { CONFIG_WRANGLER, DOSSIER_DES_DONNEES } = process.env
   const { env } = await wrangler.getPlatformProxy<Cloudflare.Env>({
-    configPath: process.env.CONFIG_WRANGLER,
-    remoteBindings: Boolean(process.env.CONFIG_WRANGLER),
+    configPath: CONFIG_WRANGLER,
+    remoteBindings: Boolean(CONFIG_WRANGLER),
+    // Pour essayer quelque chose sur une autre base locale que celle de `pnpm dev`.
+    ...(DOSSIER_DES_DONNEES ? { persist: { path: DOSSIER_DES_DONNEES } } : {}),
   })
   return env
 }

@@ -1,25 +1,57 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
+import { preparerOuverture } from '../../lib/ouverture'
+import manifeste from '../../navigateur/manifeste.json'
+import { BarreMobile } from '../../site/composants/BarreMobile'
+import { EnTete } from '../../site/composants/EnTete'
+import { NoteApercu } from '../../site/composants/NoteApercu'
+import { PiedDePage } from '../../site/composants/PiedDePage'
+import { contenuDuSite } from '../../site/contenu'
 import { anton, inter } from '../../site/polices'
 import '../../site/styles.css'
 
-export const metadata: Metadata = {
-  title: "Salle de sport à L'Étang-Salé — AC GYM",
-  description:
-    "Musculation, cardio et cross-training à L'Étang-Salé, à La Réunion. Ouvert 7j/7, de 4h à minuit.",
-  icons: {
-    icon: [
-      { url: '/favicon.ico', sizes: '48x48' },
-      { url: '/icone.svg', type: 'image/svg+xml' },
-    ],
-    apple: '/icone-apple.png',
-  },
+// Rendues à la demande, puis gardées par le cache de Cloudflare (docs/architecture.md, décision 1).
+export const dynamic = 'force-dynamic'
+
+export const viewport: Viewport = {
+  themeColor: '#0a0a0b',
+  colorScheme: 'dark',
+  viewportFit: 'cover',
 }
 
-export default function Gabarit({ children }: { children: ReactNode }) {
+export async function generateMetadata(): Promise<Metadata> {
+  const { titre, description } = await (await contenuDuSite()).seo()
+  return {
+    title: titre ?? 'Salle de sport à L’Étang-Salé — AC GYM',
+    description,
+    icons: {
+      icon: [
+        { url: '/favicon.ico', sizes: '48x48' },
+        { url: '/icone.svg', type: 'image/svg+xml' },
+      ],
+      apple: '/icone-apple.png',
+    },
+  }
+}
+
+export default async function Gabarit({ children }: { children: ReactNode }) {
+  const site = await contenuDuSite()
+  const [club, fermetures] = await Promise.all([site.club(), site.fermetures()])
+  const ouverture = preparerOuverture(club.horaires ?? [], fermetures)
+
   return (
     <html lang="fr" className={`${anton.variable} ${inter.variable}`}>
-      <body>{children}</body>
+      <body data-ouverture={JSON.stringify(ouverture)}>
+        <a href="#contenu" className="evitement">
+          Aller au contenu
+        </a>
+        <NoteApercu apercu={site.apercu} />
+        <EnTete />
+        <main id="contenu">{children}</main>
+        <PiedDePage club={club} />
+        <BarreMobile club={club} />
+        <script type="module" src={manifeste.site} defer />
+      </body>
     </html>
   )
 }

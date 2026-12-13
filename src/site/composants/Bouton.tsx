@@ -18,12 +18,15 @@ type Props = {
   href: string
   children: ReactNode
   secondaire?: boolean
+  /** Ce que comptent les statistiques du club. */
+  clic?: 'appel' | 'itineraire'
   className?: string
 }
 
-export const Bouton = ({ href, children, secondaire, className = '' }: Props) => (
+export const Bouton = ({ href, children, secondaire, clic, className = '' }: Props) => (
   <a
     href={href}
+    data-clic={clic}
     className={`bouton ${secondaire ? 'bouton-secondaire' : 'bouton-principal'} ${className}`}
   >
     {children}

@@ -4,6 +4,9 @@ import { heuresAllumees, type Ouverture } from '../../lib/ouverture'
  * Les néons du plafond du club, un par heure de la journée, allumés quand c'est ouvert.
  * `src/navigateur/site.ts` allume en volt celui de l'heure qu'il est. Un texte dit la même chose à
  * côté : les lecteurs d'écran ignorent le dessin.
+ *
+ * `suppressHydrationWarning` marque ce que ce script modifie. Sans lui, React, présent seulement en
+ * `pnpm dev`, remettrait l'ancienne version et afficherait une erreur.
  */
 export function Tubes({ ouverture, className = '' }: { ouverture: Ouverture; className?: string }) {
   const allumees = heuresAllumees(ouverture, new Date())
@@ -12,7 +15,7 @@ export function Tubes({ ouverture, className = '' }: { ouverture: Ouverture; cla
   return (
     <div aria-hidden="true" data-tubes className={`tubes ${className}`}>
       {allumees.map((allumee, heure) => (
-        <span key={heure} data-allume={allumee ? '' : undefined}>
+        <span key={heure} data-allume={allumee ? '' : undefined} suppressHydrationWarning>
           {reperes[heure] && <small>{reperes[heure]}</small>}
         </span>
       ))}
