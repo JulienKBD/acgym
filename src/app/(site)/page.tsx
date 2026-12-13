@@ -3,9 +3,9 @@ export const dynamic = 'force-dynamic'
 
 export default function Accueil() {
   return (
-    <main>
-      <h1>AC GYM</h1>
-      <p>Le nouveau site arrive.</p>
+    <main className="contenu py-16">
+      <h1 className="text-geant">AC GYM</h1>
+      <p className="text-discret">Le nouveau site arrive.</p>
     </main>
   )
 }

@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
+import { anton, inter } from '../../site/polices'
+import '../../site/styles.css'
 
 export const metadata: Metadata = {
   title: "Salle de sport à L'Étang-Salé — AC GYM",
@@ -16,7 +18,7 @@ export const metadata: Metadata = {
 
 export default function Gabarit({ children }: { children: ReactNode }) {
   return (
-    <html lang="fr">
+    <html lang="fr" className={`${anton.variable} ${inter.variable}`}>
       <body>{children}</body>
     </html>
   )

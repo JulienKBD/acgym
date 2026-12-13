@@ -12,7 +12,7 @@ export default defineConfig({
     projects: [
       {
         resolve: { alias },
-        test: { name: 'unitaires', include: ['tests/unitaires/**/*.test.ts'] },
+        test: { name: 'unitaires', include: ['tests/unitaires/**/*.test.{ts,tsx}'] },
       },
       {
         // Payload sur une base D1 neuve, en mémoire.

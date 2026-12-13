@@ -56,12 +56,12 @@ Téléphone 375                      Ordinateur 1280
 
 ### Task 1: fondations visuelles
 
-**Files:** `src/site/styles.css`, `src/site/polices.ts`, `src/site/composants/{Logo,Bouton,Titre,Photo,Icones}.tsx`, `postcss.config.mjs`. Test : `tests/unitaires/photo.test.tsx`
+**Files:** `src/site/styles.css`, `src/site/polices.ts`, `src/site/composants/{Logo,Bouton,Section,Photo,Icones}.tsx`, `postcss.config.mjs`. Test : `tests/unitaires/photo.test.tsx`
 
 **Produces:**
 
 - `<Photo photo={Photo} tailles="100vw" prioritaire? className? />` : `<picture>` AVIF puis WebP, largeurs de `LARGEURS` sans dépasser l'original, dimensions fixées, cadrage du club. Rend `null` si la photo n'est pas chargée.
-- `<Bouton href secondaire? emplacement="hero">`, `<LienEssai emplacement>` (le CTA unique), `<Titre niveau accent>`.
+- `<Bouton href secondaire?>`, `<BoutonEssai emplacement>` (le CTA unique), `<Section id titre intro?>`, `<Volt>` (le mot-clé d'un titre).
 
 - [ ] Tests de `Photo` : largeurs proposées, jamais plus large que l'original, `loading="lazy"` sauf si prioritaire. Échec, code, réussite. Commit.
 
@@ -81,7 +81,7 @@ Téléphone 375                      Ordinateur 1280
 
 - `type Ouverture = { semaine: Record<Jour, [debut: number, fin: number][]>; fermetures: [string, string][] }`
 - `preparerOuverture(horaires, fermetures): Ouverture` ; `etat(ouverture, instant): { ouvert: true; jusqua: string } | { ouvert: false; ouvre: { jour: string; heure: string } | null }` ; `resumer(horaires)` → « Tous les jours, de 4h à minuit ».
-- `pnpm navigateur` construit `public/js/site-<empreinte>.js` et `src/site/scripts.json`.
+- `pnpm construire:navigateur` construit `public/js/site-<empreinte>.js` et `src/navigateur/manifeste.json`.
 
 - [ ] Tests : 3 h 59, 4 h, 23 h 59, minuit, plage qui passe minuit, jour férié, jours différents. Échec, code, réussite. Commit.
 
