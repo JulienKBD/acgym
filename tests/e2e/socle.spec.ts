@@ -1,5 +1,5 @@
 import { expect, seConnecter, test, verifierAccessibilite } from './aides'
-import { COMPTE } from './reglages'
+import { COMPTES } from './reglages'
 
 test.describe('page publique', () => {
   test('s’affiche sans charger un seul script', async ({ page }) => {
@@ -81,7 +81,7 @@ test.describe('back-office', () => {
   })
 
   test('la session tient dans un cookie illisible par les scripts', async ({ request }) => {
-    const reponse = await request.post('/api/utilisateurs/login', { data: COMPTE })
+    const reponse = await request.post('/api/utilisateurs/login', { data: COMPTES.gerant })
     const cookie = reponse.headers()['set-cookie'] ?? ''
 
     expect(reponse.status()).toBe(200)

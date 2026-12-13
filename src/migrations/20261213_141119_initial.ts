@@ -33,6 +33,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   await db.run(sql`CREATE INDEX \`utilisateurs_sessions_parent_id_idx\` ON \`utilisateurs_sessions\` (\`_parent_id\`);`)
   await db.run(sql`CREATE TABLE \`utilisateurs\` (
   	\`id\` integer PRIMARY KEY NOT NULL,
+  	\`role\` text DEFAULT 'accueil' NOT NULL,
   	\`updated_at\` text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL,
   	\`created_at\` text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL,
   	\`email\` text NOT NULL,

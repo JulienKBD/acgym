@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { test as base, expect, type Page } from '@playwright/test'
-import { COMPTE } from './reglages'
+import { COMPTES } from './reglages'
 
 export { expect }
 
@@ -39,7 +39,8 @@ export async function verifierAccessibilite(page: Page) {
   ).toEqual([])
 }
 
-export async function seConnecter(page: Page, { email, password } = COMPTE) {
+export async function seConnecter(page: Page, role: keyof typeof COMPTES = 'gerant') {
+  const { email, password } = COMPTES[role]
   await page.goto('/admin/login')
   await page.getByRole('textbox', { name: 'E-mail' }).fill(email)
   await page.getByRole('textbox', { name: 'Mot de passe' }).fill(password)

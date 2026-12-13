@@ -211,6 +211,14 @@
           "notNull": true,
           "autoincrement": false
         },
+        "role": {
+          "name": "role",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'accueil'"
+        },
         "updated_at": {
           "name": "updated_at",
           "type": "text",
@@ -784,6 +792,6 @@
   "internal": {
     "indexes": {}
   },
-  "id": "195d276d-3d0b-4f18-9520-743824f65a34",
+  "id": "05cb9724-37bf-4120-a06a-221af58c9f7a",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

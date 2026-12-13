@@ -140,11 +140,14 @@ export interface Media {
   height?: number | null;
 }
 /**
+ * Pour ajouter une personne : crée son compte ici, puis ajoute son adresse dans Cloudflare Access.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "utilisateurs".
  */
 export interface Utilisateur {
   id: number;
+  role: 'accueil' | 'gerant' | 'admin';
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -262,6 +265,7 @@ export interface MediasSelect<T extends boolean = true> {
  * via the `definition` "utilisateurs_select".
  */
 export interface UtilisateursSelect<T extends boolean = true> {
+  role?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;

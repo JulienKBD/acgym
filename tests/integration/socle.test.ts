@@ -1,6 +1,6 @@
 import type { Payload } from 'payload'
 import { beforeAll, describe, expect, test } from 'vitest'
-import { demarrerPayload } from './aides'
+import { demarrerPayload, MOT_DE_PASSE } from './aides'
 
 let payload: Payload
 
@@ -9,7 +9,7 @@ beforeAll(async () => {
 })
 
 describe('comptes du back-office', () => {
-  const compte = { email: 'equipe@exemple.re', password: 'un-mot-de-passe-long' }
+  const compte = { email: 'equipe@exemple.re', password: MOT_DE_PASSE, role: 'admin' as const }
 
   beforeAll(async () => {
     await payload.create({ collection: 'utilisateurs', data: compte })
@@ -33,7 +33,7 @@ describe('comptes du back-office', () => {
   })
 
   test('cinq mots de passe faux verrouillent le compte, même avec le bon ensuite', async () => {
-    const victime = { email: 'verrou@exemple.re', password: 'un-mot-de-passe-long' }
+    const victime = { ...compte, email: 'verrou@exemple.re' }
     await payload.create({ collection: 'utilisateurs', data: victime })
 
     for (let essai = 0; essai < 5; essai++) {

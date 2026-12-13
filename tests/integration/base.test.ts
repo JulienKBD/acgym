@@ -3,12 +3,12 @@ import type { Migration } from 'payload'
 import { expect, test } from 'vitest'
 import { migrations } from '@/migrations'
 import { viderLaBase } from '../../scripts/base'
-import { demarrerPayload } from './aides'
+import { demarrerPayload, MOT_DE_PASSE } from './aides'
 import { liaisonsDeTest } from './payload.config'
 
 test('une base remplie peut être vidée, puis recréée par les migrations', async () => {
   const payload = await demarrerPayload()
-  const data = { email: 'equipe@exemple.re', password: 'un-mot-de-passe-long' }
+  const data = { email: 'equipe@exemple.re', password: MOT_DE_PASSE, role: 'admin' as const }
   await payload.create({ collection: 'utilisateurs', data })
   await payload.login({ collection: 'utilisateurs', data })
 

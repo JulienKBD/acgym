@@ -5,7 +5,7 @@ import { getPayload, type Migration } from 'payload'
 import { getPlatformProxy } from 'wrangler'
 import { construireConfig } from '../../src/contenu/config'
 import { migrations } from '../../src/migrations'
-import { COMPTE, DOSSIER_DES_DONNEES } from './reglages'
+import { COMPTES, DOSSIER_DES_DONNEES } from './reglages'
 
 const cloudflare = await getPlatformProxy<Cloudflare.Env>({
   // `wrangler dev --persist-to X` range ses données dans X/v3.
@@ -16,7 +16,9 @@ const cloudflare = await getPlatformProxy<Cloudflare.Env>({
 const payload = await getPayload({ config: construireConfig(cloudflare.env) })
 await payload.db.migrate({ migrations: migrations as unknown as Migration[] })
 
-await payload.create({ collection: 'utilisateurs', data: COMPTE })
+for (const data of Object.values(COMPTES)) {
+  await payload.create({ collection: 'utilisateurs', data })
+}
 
 const data = readFileSync('tests/images/paysage.jpg')
 await payload.create({

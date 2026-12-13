@@ -1,6 +1,8 @@
 import { getPayload, type Migration, type Payload } from 'payload'
 import { afterAll } from 'vitest'
 import { migrations } from '@/migrations'
+import type { Role } from '@/contenu/acces'
+import type { Utilisateur } from '@/payload-types'
 import config, { eteindreCloudflare } from './payload.config'
 
 /** Démarre Payload sur une base neuve, avec les mêmes migrations qu'en production. */
@@ -12,4 +14,25 @@ export async function demarrerPayload(): Promise<Payload> {
     await eteindreCloudflare()
   })
   return payload
+}
+
+export const MOT_DE_PASSE = 'un-mot-de-passe-long'
+
+export type Membre = Utilisateur & { collection: 'utilisateurs' }
+
+const creerMembre = async (payload: Payload, role: Role): Promise<Membre> => ({
+  ...(await payload.create({
+    collection: 'utilisateurs',
+    data: { email: `${role}@exemple.re`, password: MOT_DE_PASSE, role },
+  })),
+  collection: 'utilisateurs',
+})
+
+/** Un compte par rôle. `admin` d'abord : le premier compte d'une base l'est toujours. */
+export async function creerEquipe(payload: Payload): Promise<Record<Role, Membre>> {
+  return {
+    admin: await creerMembre(payload, 'admin'),
+    gerant: await creerMembre(payload, 'gerant'),
+    accueil: await creerMembre(payload, 'accueil'),
+  }
 }
