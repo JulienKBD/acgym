@@ -1,0 +1,50 @@
+name: Production
+
+# Lancement à la main : onglet Actions → Production → Run workflow, sur la branche main.
+# L'environnement GitHub « production » peut exiger l'accord d'une personne : voir docs/exploitation.md.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+jobs:
+  verifications:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
+
+  deploiement:
+    name: Migrer, déployer, vérifier
+    needs: verifications
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: ${{ vars.ADRESSE_DU_SITE }}
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      ADRESSE: ${{ vars.ADRESSE_DU_SITE }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/preparer
+      # Le site déployé est exactement celui que les vérifications viennent de tester.
+      - uses: ./.github/actions/site-construit
+      - name: Noter le point de retour de la base
+        run: pnpm exec wrangler d1 time-travel info acgym | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Mettre la base à jour
+        run: pnpm en-ligne production migrer
+        env:
+          PAYLOAD_SECRET: inutile-pour-migrer
+      - run: pnpm exec wrangler deploy
+      - name: Vérifier le site en ligne
+        run: |
+          sleep 15
+          node scripts/verifier-en-ligne.ts "$ADRESSE"

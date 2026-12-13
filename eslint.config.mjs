@@ -46,6 +46,11 @@ const reglages = [
       ],
     },
   },
+  {
+    // Lighthouse CI ne lit sa configuration qu'en CommonJS.
+    files: ['lighthouserc.cjs'],
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
+  },
   prettier,
 ]
 

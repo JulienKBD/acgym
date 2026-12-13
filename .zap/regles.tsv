@@ -1,0 +1,5 @@
+# Alertes OWASP ZAP écartées, avec leur raison. Toutes les autres font échouer la CI.
+# Format : numéro de la règle, tabulation, IGNORE, tabulation, raison.
+10049	IGNORE	Information : décrit ce que les caches peuvent garder. Nos durées sont voulues (docs/architecture.md, décision 2).
+90004	IGNORE	Faible : COEP ne sert qu'à SharedArrayBuffer, qu'aucune page n'utilise, et obligerait l'iframe de Turnstile à l'annoncer aussi.
+90005	IGNORE	Information : concerne les demandes envoyées par ZAP lui-même, pas nos réponses.

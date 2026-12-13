@@ -1,0 +1,29 @@
+name: Scanner avec OWASP ZAP
+description: Échoue à la première alerte qui n'est pas justifiée dans .zap/regles.tsv.
+inputs:
+  adresse:
+    description: Site à scanner
+    required: true
+  rapport:
+    description: Nom du rapport dans les résultats de la CI
+    required: true
+runs:
+  using: composite
+  steps:
+    - run: |
+        mkdir -p rapport-zap
+        cp .zap/regles.tsv rapport-zap/
+        chmod -R a+rwX rapport-zap
+        docker run --rm --network host -v "$PWD/rapport-zap:/zap/wrk:rw" \
+          ghcr.io/zaproxy/zaproxy:stable \
+          zap-baseline.py -t "$ADRESSE" -c regles.tsv -a -r rapport.html
+      shell: bash
+      env:
+        ADRESSE: ${{ inputs.adresse }}
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      if: ${{ !cancelled() }}
+      with:
+        name: ${{ inputs.rapport }}
+        path: rapport-zap/rapport.html
+        retention-days: 14
+        if-no-files-found: ignore

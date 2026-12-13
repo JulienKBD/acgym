@@ -1,0 +1,11 @@
+name: Récupérer le site construit
+description: Reprend le site construit par le job « construction », sans le reconstruire.
+runs:
+  using: composite
+  steps:
+    - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: construction
+    # « -m » date les fichiers de maintenant : tests/e2e/serveur.mjs les voit plus récents que le code.
+    - run: tar -xzmf construction.tgz && rm construction.tgz
+      shell: bash

@@ -31,4 +31,18 @@
   // Le Worker tourne en Europe, à côté de la base : une page fait plusieurs allers-retours avec elle.
   "placement": { "region": "aws:eu-west-3" },
   "observability": { "enabled": true },
+
+  // Aperçus des pull requests : une base et des photos à part, jamais celles du club.
+  "previews": {
+    "d1_databases": [
+      {
+        "binding": "D1",
+        "database_name": "acgym-apercu",
+        "database_id": "00000000-0000-0000-0000-000000000000",
+      },
+    ],
+    "r2_buckets": [{ "binding": "R2", "bucket_name": "acgym-medias-apercu" }],
+    "images": { "binding": "IMAGES" },
+    "vars": { "URL_SITE": "", "ACCESS_EQUIPE": "", "ACCESS_AUDIENCE": "" },
+  },
 }

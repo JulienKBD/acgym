@@ -1,0 +1,141 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  # La mise en production rejoue ces vérifications et déploie le site construit ici.
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Clé jetable : la CI n'a accès à aucune vraie donnée.
+  PAYLOAD_SECRET: cle-de-la-ci
+
+jobs:
+  qualite:
+    name: Types, lint, format et tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/preparer
+      - run: pnpm types
+      - run: pnpm lint
+      - run: pnpm format
+      - run: pnpm test
+      - name: Migrations et types générés à jour
+        run: |
+          pnpm payload migrate:create oubliee --skip-empty
+          pnpm types:contenu
+          if [ -n "$(git status --porcelain src)" ]; then
+            git status --short src
+            git --no-pager diff src
+            echo "::error::Le modèle de contenu a changé sans sa migration ou ses types : voir docs/exploitation.md."
+            exit 1
+          fi
+
+  dependances:
+    name: Failles connues dans les dépendances
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/preparer
+      - run: pnpm audit --audit-level high
+
+  construction:
+    name: Construction, poids et démarrage
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/preparer
+      - run: pnpm construire
+      - run: pnpm budgets
+      # L'archive garde les liens symboliques, que upload-artifact remplacerait par des copies.
+      - run: tar -czf construction.tgz .open-next
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: construction
+          path: construction.tgz
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+
+  navigateur:
+    name: Parcours dans un navigateur
+    needs: construction
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/preparer
+      - uses: ./.github/actions/site-construit
+      - run: pnpm exec playwright install --with-deps --only-shell chromium
+      - run: pnpm e2e
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: rapport-navigateur
+          path: |
+            playwright-report
+            test-results
+          retention-days: 14
+          if-no-files-found: ignore
+
+  lighthouse:
+    name: Lighthouse (mobile)
+    needs: construction
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/preparer
+      - uses: ./.github/actions/site-construit
+      - run: pnpm lighthouse
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: rapport-lighthouse
+          path: .lighthouseci/rapports
+          include-hidden-files: true
+          retention-days: 14
+          if-no-files-found: ignore
+
+  securite:
+    name: Scan de sécurité (OWASP ZAP)
+    needs: construction
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/preparer
+      - uses: ./.github/actions/site-construit
+      - name: Démarrer le site
+        run: |
+          node tests/e2e/serveur.mjs > serveur.log 2>&1 &
+          timeout 120 sh -c 'until curl -sfo /dev/null http://localhost:8787/; do sleep 1; done' ||
+            { cat serveur.log; exit 1; }
+      - uses: ./.github/actions/scan-zap
+        with:
+          adresse: http://localhost:8787
+          rapport: rapport-zap

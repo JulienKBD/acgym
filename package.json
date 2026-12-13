@@ -16,6 +16,8 @@
     "apercu": "pnpm construire && wrangler dev",
     "payload": "NODE_OPTIONS=--no-deprecation payload",
     "migrer": "pnpm payload migrate",
+    "base:neuve": "node --env-file-if-exists=.env --import=tsx scripts/remettre-a-neuf.ts",
+    "en-ligne": "node scripts/en-ligne.ts",
     "types:cloudflare": "wrangler types cloudflare-env.d.ts --env-interface CloudflareEnv --strict-vars false",
     "types:contenu": "pnpm payload generate:types && pnpm payload generate:importmap",
     "types": "tsc --noEmit",
@@ -24,6 +26,8 @@
     "format:corriger": "prettier --write .",
     "test": "vitest run",
     "e2e": "playwright test",
+    "lighthouse": "lhci autorun",
+    "budgets": "node scripts/verifier-budgets.ts",
     "verifier": "pnpm types && pnpm lint && pnpm format && pnpm test"
   },
   "dependencies": {
@@ -44,6 +48,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
+    "@lhci/cli": "0.17.0",
     "@playwright/test": "1.63.0",
     "@types/node": "22.20.8",
     "@types/react": "19.2.14",

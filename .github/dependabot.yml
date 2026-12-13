@@ -1,0 +1,35 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Indian/Reunion
+    groups:
+      # Les paquets de Payload doivent toujours avoir la même version.
+      payload:
+        patterns: [payload, '@payloadcms/*']
+      next:
+        patterns: [next, eslint-config-next, react, react-dom, '@types/react', '@types/react-dom']
+      cloudflare:
+        patterns: [wrangler, '@opennextjs/*']
+      outils:
+        dependency-type: development
+        update-types: [minor, patch]
+    ignore:
+      # eslint-config-next ne fonctionne pas encore avec ESLint 10.
+      - dependency-name: eslint
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: github-actions
+    directories: [/, /.github/actions/*]
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Indian/Reunion
+    groups:
+      actions:
+        patterns: ['*']

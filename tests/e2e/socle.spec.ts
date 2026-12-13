@@ -34,6 +34,20 @@ test.describe('page publique', () => {
     anomalies.length = 0
   })
 
+  test('donne une icône à l’onglet du navigateur', async ({ page, request }) => {
+    await page.goto('/')
+    const declarees = await page
+      .locator('link[rel="icon"], link[rel="apple-touch-icon"]')
+      .evaluateAll((liens: HTMLLinkElement[]) => liens.map((lien) => lien.href))
+
+    expect(declarees).toHaveLength(3)
+    for (const adresse of declarees) {
+      const icone = await request.get(adresse)
+      expect(icone.status(), adresse).toBe(200)
+      expect(icone.headers()['content-type'], adresse).toMatch(/^image\//)
+    }
+  })
+
   test('peut être gardée en cache, et reste visible par Google', async ({ request }) => {
     const entetes = (await request.get('/')).headers()
     expect(entetes['cloudflare-cdn-cache-control']).toContain('public')
