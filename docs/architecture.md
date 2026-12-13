@@ -69,12 +69,23 @@ La base D1 est en Europe (données personnelles), à environ 200 ms de La Réuni
 
 Payload est en version 3, sur la branche `3.x` du template officiel (la branche principale est passée à la version 4, encore en bêta). OpenNext doit être en 1.21 au minimum : les versions précédentes plantent avec Next.js 16.4.
 
+### 9. Le contenu est une suite de champs, jamais une mise en page
+
+Chaque sujet a son fichier dans `src/contenu/` : une collection (formules, avis, cours…) ou un réglage (horaires, bandeau promo…).
+
+- **Les droits** tiennent dans `acces.ts`. Le test `roles.test.ts` vérifie chaque rôle sur chaque contenu par de vraies opérations, et échoue si un nouveau contenu n'y figure pas.
+- **Les pages se rafraîchissent** à chaque enregistrement, grâce à `rafraichir.ts`. Un nouveau contenu est pris en compte sans rien faire.
+- **Une page publique lit toujours avec `overrideAccess: false`** : c'est ce qui écarte les brouillons.
+- **Formats rangés en base :** une heure en `18:30`, un téléphone en `0692 12 34 56`, un jour sans heure à midi UTC (ses dix premiers caractères suffisent). Les conversions sont dans `src/lib/`.
+- **Mots de passe :** `passwordHashIterations` doit rester à 100 000. Cloudflare refuse davantage en production, mais pas en local : l'erreur ne se verrait qu'une fois en ligne.
+
 ## Où trouver quoi
 
 | Dossier              | Contenu                                                                                          |
 | -------------------- | ------------------------------------------------------------------------------------------------ |
 | `src/porte/`         | Porte d'entrée : sécurité, cache, accès à l'admin, tâches planifiées. Commencer par `requete.ts` |
-| `src/contenu/`       | Modèle de contenu Payload : collections, réglages, rôles                                         |
+| `src/contenu/`       | Modèle de contenu Payload : collections, réglages, rôles, écrans de l'admin                      |
+| `scripts/donnees/`   | Contenu de départ du site, posé une seule fois par `pnpm amorcer`                                |
 | `src/app/(site)/`    | Pages publiques                                                                                  |
 | `src/app/(payload)/` | Admin et API de Payload (fichiers générés, ne pas modifier)                                      |
 | `src/navigateur/`    | Petits scripts envoyés au navigateur                                                             |
