@@ -19,7 +19,10 @@ test('production : la base et les photos du club, en ligne', () => {
   expect(config.d1_databases).toEqual([
     { binding: 'D1', database_name: 'acgym', database_id: 'id-du-site', remote: true },
   ])
-  expect(config.r2_buckets).toEqual([{ binding: 'R2', bucket_name: 'acgym-medias', remote: true }])
+  expect(config.r2_buckets).toEqual([
+    { binding: 'R2', bucket_name: 'acgym-medias', remote: true },
+    { binding: 'SAUVEGARDES', bucket_name: 'acgym-sauvegardes', remote: true },
+  ])
 })
 
 test('apercu : une base et un stockage à part', () => {

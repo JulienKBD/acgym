@@ -17,11 +17,14 @@ const PROTECTIONS = {
   'Permissions-Policy': 'camera=(), microphone=()',
 }
 
+const FORMULAIRE = '<form data-essai="true" data-cle="0x4AAA"></form>'
+
 /** Un vrai petit site sur cette machine. Par défaut, il répond comme le nôtre. */
 async function ouvrirSite(particularites: Record<string, RequestListener> = {}) {
   const serveur = createServer((requete, reponse) => {
     const chemin = requete.url ?? ''
     if (particularites[chemin]) return particularites[chemin](requete, reponse)
+    if (chemin === '/essai') return void reponse.writeHead(200).end(FORMULAIRE)
     const status = { '/': 200, '/admin': 503, '/api/utilisateurs': 403 }[chemin] ?? 404
     reponse.writeHead(status, PROTECTIONS).end()
   })
@@ -79,4 +82,11 @@ test('signale des comptes lisibles par tous', async () => {
     '/api/utilisateurs': (_, reponse) => reponse.writeHead(200, PROTECTIONS).end('{"docs":[]}'),
   })
   expect(await verifierSite(site)).toEqual(['/api/utilisateurs répond 200 : des données fuient'])
+})
+
+test('signale un formulaire d’essai sans Turnstile : toute réservation serait refusée', async () => {
+  const site = await ouvrirSite({
+    '/essai': (_, reponse) => reponse.writeHead(200).end('<form data-essai="true"></form>'),
+  })
+  expect(await verifierSite(site)).toEqual([expect.stringMatching(/^\/essai .*TURNSTILE_CLE/)])
 })

@@ -162,6 +162,23 @@ test('un robot, une panne de réseau : un message clair, et le formulaire reste 
   anomalies.length = 0
 })
 
+test('un navigateur qui bloque le stockage réserve quand même', async ({ page }) => {
+  await imiterTurnstile(page)
+  await page.addInitScript(() =>
+    Object.defineProperty(window, 'sessionStorage', {
+      get() {
+        throw new DOMException('bloqué', 'SecurityError')
+      },
+    }),
+  )
+  await page.goto('/essai')
+  await heures(page).first().waitFor({ state: 'attached' })
+  await remplir(page)
+  await envoyer(page)
+  await page.waitForURL('**/essai/merci', { timeout: 10_000 })
+  await expect(page.getByRole('link', { name: 'Itinéraire' }).first()).toBeVisible()
+})
+
 test('se remplit au clavier', async ({ page }) => {
   await imiterTurnstile(page)
   await page.goto('/essai')

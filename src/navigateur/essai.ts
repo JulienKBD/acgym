@@ -1,6 +1,6 @@
 /** Le formulaire d'essai : créneaux en direct, vérification, envoi. */
 import type { Refus } from '../essai/formulaire'
-import { CLE_DU_CRENEAU } from '../essai/memoire'
+import { retenirLeCreneau } from '../essai/memoire'
 import { lireSaisie, type Champ, type Erreurs } from '../essai/saisie'
 import type { JourLibre } from '../lib/creneaux'
 import { mesurer } from '../lib/mesurer'
@@ -214,7 +214,7 @@ async function envoyer(saisie: ReturnType<typeof lire>): Promise<boolean> {
     })
     if (reponse.ok) {
       const { creneau } = (await reponse.json()) as { creneau: string }
-      sessionStorage.setItem(CLE_DU_CRENEAU, creneau)
+      retenirLeCreneau(creneau)
       location.href = '/essai/merci'
       return true
     }
@@ -237,6 +237,11 @@ async function envoyer(saisie: ReturnType<typeof lire>): Promise<boolean> {
   }
   return false
 }
+
+/** Revenue par le bouton « Précédent » : les créneaux ont changé, le bouton était resté bloqué. */
+addEventListener('pageshow', ({ persisted }) => {
+  if (persisted) location.reload()
+})
 
 void chargerLesCreneaux()
 bouton.disabled = false

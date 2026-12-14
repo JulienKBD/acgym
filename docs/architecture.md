@@ -91,6 +91,19 @@ Une page gardée en cache ne sait pas quelle heure il est. Le serveur écrit don
 
 Le plan est centré sur l'adresse actuelle. Si le club change ses coordonnées de plus de 200 mètres, il disparaît du site au lieu de montrer le mauvais quartier. Il faut alors le redessiner, puis corriger `CENTRE_DU_PLAN` dans `src/site/sections/Final.tsx`.
 
+### 12. Une réservation est vérifiée après avoir été écrite
+
+D1 n'a pas de transaction interactive : deux personnes peuvent lire « libre » au même instant. `src/essai/reserver.ts` enregistre donc, puis relit. Parmi les réservations qui se gênent, les premières inscrites gardent leur place et les autres sont retirées. Un test lance cinq réservations simultanées.
+
+- La page `/essai` est en cache. Les créneaux, eux, sont lus en direct par `/actions/creneaux`.
+- Le créneau réservé passe à la page de remerciement par `sessionStorage` : ni dans l'adresse, ni sur le serveur.
+- Les emails partent après l'enregistrement. Leur échec est journalisé, sans nom ni numéro, et n'annule rien.
+- `RESEND_URL` et `TURNSTILE_URL` ne servent qu'aux tests, pour viser de faux services.
+
+### 13. Les tâches de nuit passent par une adresse interdite aux visiteurs
+
+Le déclencheur appelle `/interne/nuit` directement dans le moteur, sans repasser par la porte d'entrée, qui refuse `/interne` à tout le monde. Chaque tâche (`src/taches/`) est indépendante : l'échec de l'une n'arrête pas les autres, et marque l'exécution en rouge dans Cloudflare.
+
 ## Où trouver quoi
 
 | Dossier              | Contenu                                                                                          |
@@ -100,6 +113,9 @@ Le plan est centré sur l'adresse actuelle. Si le club change ses coordonnées d
 | `scripts/donnees/`   | Contenu de départ du site, posé une seule fois par `pnpm amorcer`                                |
 | `src/app/(site)/`    | Pages publiques                                                                                  |
 | `src/site/`          | Ce dont elles sont faites : lecture du contenu, sections, composants, styles                     |
+| `src/essai/`         | Réservation : saisie, créneaux, emails, agenda                                                   |
+| `src/mesures/`       | Compteurs sans cookie, affichés sur le tableau de bord                                           |
+| `src/taches/`        | Travaux de nuit : purge, sauvegarde                                                              |
 | `src/lib/`           | Calculs sans base ni écran : prix, heures, téléphones, promo                                     |
 | `src/app/(payload)/` | Admin et API de Payload (fichiers générés, ne pas modifier)                                      |
 | `src/navigateur/`    | Petits scripts envoyés au navigateur                                                             |

@@ -33,6 +33,11 @@ export async function verifierSite(adresse: string): Promise<string[]> {
     problemes.push(`/cette-page-n-existe-pas répond ${inconnue.status} au lieu de 404`)
   }
 
+  const essai = await (await demander('/essai')).text()
+  if (!/<form[^>]* data-cle="[^"]+"/.test(essai)) {
+    problemes.push('/essai n’a pas de clé Turnstile (TURNSTILE_CLE) : les réservations échouent')
+  }
+
   const admin = await demander('/admin')
   const versAccess = /^https:\/\/[\w-]+\.cloudflareaccess\.com\//.test(
     admin.headers.get('location') ?? '',

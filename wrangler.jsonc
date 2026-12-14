@@ -15,7 +15,11 @@
       "database_id": "00000000-0000-0000-0000-000000000000",
     },
   ],
-  "r2_buckets": [{ "binding": "R2", "bucket_name": "acgym-medias" }],
+  "r2_buckets": [
+    { "binding": "R2", "bucket_name": "acgym-medias" },
+    // À part des photos : rien sur le site n'y donne accès.
+    { "binding": "SAUVEGARDES", "bucket_name": "acgym-sauvegardes" },
+  ],
   "images": { "binding": "IMAGES" },
 
   "vars": {
@@ -34,6 +38,8 @@
   "cache": { "enabled": true },
   // Le Worker tourne en Europe, à côté de la base : une page fait plusieurs allers-retours avec elle.
   "placement": { "region": "aws:eu-west-3" },
+  // Minuit à La Réunion : pages rafraîchies, données anciennes effacées, sauvegarde le lundi.
+  "triggers": { "crons": ["0 20 * * *"] },
   "observability": { "enabled": true },
   // Par visiteur : réservations d'un côté, créneaux consultés et clics comptés de l'autre.
   "ratelimits": [
