@@ -50,3 +50,6 @@ const refus = (status: number, message: string, entetes: Record<string, string> 
 export const methodeRefusee = () => refus(405, 'Méthode refusée', { Allow: 'GET, HEAD' })
 
 export const autreSiteRefuse = () => refus(403, "Demande venue d'un autre site : refusée")
+
+export const tropDeDemandes = () =>
+  refus(429, 'Trop de demandes. Réessaie dans une minute.', { 'Retry-After': '60' })

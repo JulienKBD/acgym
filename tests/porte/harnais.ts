@@ -2,6 +2,12 @@ import { fileURLToPath } from 'node:url'
 import { createTestHarness } from 'wrangler'
 import { afterAll, beforeAll } from 'vitest'
 
+/** Comme dans wrangler.jsonc, en plus bas pour aller vite. */
+const LIMITES = [
+  { name: 'LIMITE_ENVOIS', namespace_id: '1001', simple: { limit: 3, period: 60 as const } },
+  { name: 'LIMITE_LECTURES', namespace_id: '1002', simple: { limit: 6, period: 60 as const } },
+]
+
 /**
  * Lance la vraie porte d'entrée dans le vrai moteur de Cloudflare, avec un moteur Next factice.
  * Les adresses absolues choisissent le nom de domaine vu par le Worker.
@@ -18,6 +24,7 @@ export function avecLaPorte(vars: Record<string, string> = {}) {
           compatibility_flags: ['nodejs_compat'],
           alias: { 'moteur-next': './tests/porte/moteur-factice.ts' },
           vars,
+          ratelimits: LIMITES,
         },
       },
     ],

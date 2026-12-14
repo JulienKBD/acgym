@@ -7,6 +7,8 @@ export type VerdictAcces = 'ok' | 'refuse' | 'non-configure'
 // Un visiteur d'Internet ne peut pas arriver ici avec ce nom : Cloudflare ne route que nos domaines.
 const NOMS_LOCAUX = new Set(['localhost', '127.0.0.1', '[::1]'])
 
+export const estLocale = (adresse: string) => NOMS_LOCAUX.has(new URL(adresse).hostname)
+
 let clesDeCloudflare: ClesAcces | undefined
 
 /**
@@ -21,7 +23,7 @@ export async function verifierAcces(
   { ACCESS_EQUIPE, ACCESS_AUDIENCE }: ReglagesAcces,
   cles?: ClesAcces,
 ): Promise<VerdictAcces> {
-  if (NOMS_LOCAUX.has(new URL(requete.url).hostname)) return 'ok'
+  if (estLocale(requete.url)) return 'ok'
   if (!ACCESS_EQUIPE || !ACCESS_AUDIENCE) return 'non-configure'
 
   const jeton = requete.headers.get('Cf-Access-Jwt-Assertion')

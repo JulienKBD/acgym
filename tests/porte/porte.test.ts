@@ -255,6 +255,32 @@ describe('admin sans Cloudflare Access configuré', () => {
   })
 })
 
+describe('limitation de débit des formulaires', () => {
+  const visiteur = (ip: string, chemin: string, method: string) =>
+    demander(`${SITE}/actions/${chemin}`, {
+      method,
+      headers: { 'CF-Connecting-IP': ip, ...(method === 'POST' ? { Origin: SITE } : {}) },
+    }).then(({ status }) => status)
+  const plusieurs = async (fois: number, demande: () => Promise<number>) => {
+    const statuts: number[] = []
+    for (let n = 0; n < fois; n++) statuts.push(await demande())
+    return statuts
+  }
+
+  test('trop de réservations d’affilée : arrêtées, sans gêner les autres visiteurs', async () => {
+    const statuts = await plusieurs(4, () => visiteur('203.0.113.1', 'reserver', 'POST'))
+    expect(statuts).toEqual([200, 200, 200, 429])
+    expect(await visiteur('203.0.113.2', 'reserver', 'POST')).toBe(200)
+    // Elle peut toujours revoir les créneaux.
+    expect(await visiteur('203.0.113.1', 'creneaux', 'GET')).toBe(200)
+  })
+
+  test('les lectures et les clics ont leur propre limite, plus large', async () => {
+    const statuts = await plusieurs(7, () => visiteur('203.0.113.3', 'mesurer', 'POST'))
+    expect(statuts).toEqual([200, 200, 200, 200, 200, 200, 429])
+  })
+})
+
 describe('actions des visiteurs', () => {
   test('jamais en cache, et sans la session de l’équipe', async () => {
     const reponse = await demander(`${SITE}/actions/essai`, {

@@ -151,8 +151,14 @@ async function repondreAdmin({ requete, url, env, demander }: Contexte): Promise
   return habiller(await demander(new Request(requete, { headers: entetes })), { csp })
 }
 
-async function repondreAction({ requete, url, demander }: Contexte): Promise<Response> {
+async function repondreAction({ requete, url, env, demander }: Contexte): Promise<Response> {
   if (vientDAilleurs(requete, url)) return secours.autreSiteRefuse()
+
+  const limite = url.pathname === '/actions/reserver' ? env.LIMITE_ENVOIS : env.LIMITE_LECTURES
+  const { success } = await limite.limit({
+    key: requete.headers.get('CF-Connecting-IP') ?? 'inconnu',
+  })
+  if (!success) return secours.tropDeDemandes()
 
   // Un formulaire public n'a jamais besoin de savoir qui est connecté au back-office.
   const entetes = new Headers(requete.headers)

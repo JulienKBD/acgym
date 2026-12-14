@@ -24,6 +24,10 @@
     // Cloudflare Access. Vide : le back-office reste fermé, sauf en local.
     "ACCESS_EQUIPE": "",
     "ACCESS_AUDIENCE": "",
+    // Clé publique de Turnstile, l'anti-robots du formulaire. La clé secrète va dans les secrets.
+    "TURNSTILE_CLE": "",
+    // Adresse d'envoi des emails, sur un domaine vérifié dans Resend.
+    "EMAIL_EXPEDITEUR": "",
   },
   "secrets": { "required": ["PAYLOAD_SECRET"] },
   // Cache placé devant le Worker : docs/architecture.md, décisions 1 et 2.
@@ -31,6 +35,11 @@
   // Le Worker tourne en Europe, à côté de la base : une page fait plusieurs allers-retours avec elle.
   "placement": { "region": "aws:eu-west-3" },
   "observability": { "enabled": true },
+  // Par visiteur : réservations d'un côté, créneaux consultés et clics comptés de l'autre.
+  "ratelimits": [
+    { "name": "LIMITE_ENVOIS", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } },
+    { "name": "LIMITE_LECTURES", "namespace_id": "1002", "simple": { "limit": 60, "period": 60 } },
+  ],
 
   // Aperçus des pull requests : une base et des photos à part, jamais celles du club.
   "previews": {
@@ -43,6 +52,22 @@
     ],
     "r2_buckets": [{ "binding": "R2", "bucket_name": "acgym-medias-apercu" }],
     "images": { "binding": "IMAGES" },
-    "vars": { "URL_SITE": "", "ACCESS_EQUIPE": "", "ACCESS_AUDIENCE": "" },
+    "ratelimits": [
+      { "name": "LIMITE_ENVOIS", "namespace_id": "1003", "simple": { "limit": 10, "period": 60 } },
+      {
+        "name": "LIMITE_LECTURES",
+        "namespace_id": "1004",
+        "simple": { "limit": 60, "period": 60 },
+      },
+    ],
+    "vars": {
+      "URL_SITE": "",
+      "ACCESS_EQUIPE": "",
+      "ACCESS_AUDIENCE": "",
+      // Clés d'essai publiques de Cloudflare : elles acceptent tout le monde.
+      "TURNSTILE_CLE": "1x00000000000000000000AA",
+      "TURNSTILE_SECRET": "1x0000000000000000000000000000000AA",
+      "EMAIL_EXPEDITEUR": "",
+    },
   },
 }
