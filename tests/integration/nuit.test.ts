@@ -3,7 +3,7 @@ import { beforeAll, beforeEach, describe, expect, onTestFinished, test, vi } fro
 import { getPlatformProxy } from 'wrangler'
 import { amorcer } from '../../scripts/donnees/amorcer'
 import { travaillerLaNuit } from '@/taches/nuit'
-import { effacerLesAnciennesDemandes } from '@/taches/purge'
+import { effacerLesAnciennesDemandes, effacerLesAnciensMessages } from '@/taches/purge'
 import { exporter } from '@/taches/sauvegarde'
 import { creerEquipe, demarrerPayload } from './aides'
 import { liaisonsDeTest } from './payload.config'
@@ -42,6 +42,22 @@ describe('données personnelles', () => {
     const { docs } = await payload.find({ collection: 'demandes-essai', sort: 'prenom' })
     expect(docs.map(({ prenom }) => prenom)).toEqual(['Recontactée', 'Récente'])
   })
+})
+
+test('un message est effacé un an après sa dernière modification, pas avant', async () => {
+  for (const [prenom, date] of [
+    ['Ancien', '2025-12-13T19:00:00.000Z'],
+    ['Récent', '2025-12-14T05:00:00.000Z'],
+  ] as const) {
+    const { id } = await payload.create({
+      collection: 'messages',
+      data: { prenom, reponse: '0692 12 34 56', message: 'Bonjour' },
+    })
+    await D1.prepare('UPDATE messages SET updated_at = ? WHERE id = ?').bind(date, id).run()
+  }
+  expect(await effacerLesAnciensMessages(payload, LUNDI)).toBe(1)
+  const { docs } = await payload.find({ collection: 'messages' })
+  expect(docs.map(({ prenom }) => prenom)).toEqual(['Récent'])
 })
 
 describe('sauvegarde', () => {

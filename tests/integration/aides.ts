@@ -70,3 +70,13 @@ export function photo(fichier: string, name = fichier): File {
   const mimetype = fichier.endsWith('.png') ? 'image/png' : 'image/jpeg'
   return { data, name, mimetype, size: data.length }
 }
+
+/** Le début d'un MP4, avec le nom du codec de ses images. */
+export function video(codec = 'avc1', name = 'visite.mp4', taille = 200): File {
+  const data = Buffer.alloc(taille)
+  data.writeUInt32BE(24, 0)
+  data.write('ftypisom', 4, 'latin1')
+  data.write('isomiso2', 16, 'latin1')
+  data.write(codec, 60, 'latin1')
+  return { data, name, mimetype: 'video/mp4', size: taille }
+}

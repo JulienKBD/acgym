@@ -68,6 +68,7 @@ export interface Config {
   blocks: {};
   collections: {
     'demandes-essai': DemandeEssai;
+    messages: Message;
     cours: Cours;
     'types-cours': TypeCours;
     fermetures: Fermeture;
@@ -78,6 +79,7 @@ export interface Config {
     articles: Article;
     categories: Categorie;
     medias: Photo;
+    videos: Video;
     utilisateurs: Utilisateur;
     mesures: Mesure;
     'payload-kv': PayloadKv;
@@ -88,6 +90,7 @@ export interface Config {
   collectionsJoins: {};
   collectionsSelect: {
     'demandes-essai': DemandesEssaiSelect<false> | DemandesEssaiSelect<true>;
+    messages: MessagesSelect<false> | MessagesSelect<true>;
     cours: CoursSelect<false> | CoursSelect<true>;
     'types-cours': TypesCoursSelect<false> | TypesCoursSelect<true>;
     fermetures: FermeturesSelect<false> | FermeturesSelect<true>;
@@ -98,6 +101,7 @@ export interface Config {
     articles: ArticlesSelect<false> | ArticlesSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     medias: MediasSelect<false> | MediasSelect<true>;
+    videos: VideosSelect<false> | VideosSelect<true>;
     utilisateurs: UtilisateursSelect<false> | UtilisateursSelect<true>;
     mesures: MesuresSelect<false> | MesuresSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -116,6 +120,7 @@ export interface Config {
     'la-salle': LaSalle;
     'infos-club': InfosClub;
     seo: Seo;
+    'pages-legales': PagesLegales;
   };
   globalsSelect: {
     'creneaux-essai': CreneauxEssaiSelect<false> | CreneauxEssaiSelect<true>;
@@ -124,6 +129,7 @@ export interface Config {
     'la-salle': LaSalleSelect<false> | LaSalleSelect<true>;
     'infos-club': InfosClubSelect<false> | InfosClubSelect<true>;
     seo: SeoSelect<false> | SeoSelect<true>;
+    'pages-legales': PagesLegalesSelect<false> | PagesLegalesSelect<true>;
   };
   locale: null;
   widgets: {
@@ -175,6 +181,21 @@ export interface DemandeEssai {
    * Date à laquelle la personne a accepté l’usage de ses coordonnées.
    */
   consentement?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Envoyés depuis la page Contact. Effacés tout seuls au bout d’un an.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "messages".
+ */
+export interface Message {
+  id: number;
+  prenom: string;
+  reponse: string;
+  message: string;
+  traite?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -424,6 +445,32 @@ export interface Categorie {
   createdAt: string;
 }
 /**
+ * Un fichier MP4 de 25 Mo au plus, environ une minute.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "videos".
+ */
+export interface Video {
+  id: number;
+  /**
+   * Exemple : « Visite de la salle ». Affiché sur le bouton de lecture.
+   */
+  titre: string;
+  version?: string | null;
+  _objectKey?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
  * Pour ajouter une personne : crée son compte ici, puis ajoute son adresse dans Cloudflare Access.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -494,6 +541,10 @@ export interface PayloadLockedDocument {
         value: number | DemandeEssai;
       } | null)
     | ({
+        relationTo: 'messages';
+        value: number | Message;
+      } | null)
+    | ({
         relationTo: 'cours';
         value: number | Cours;
       } | null)
@@ -532,6 +583,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'medias';
         value: number | Photo;
+      } | null)
+    | ({
+        relationTo: 'videos';
+        value: number | Video;
       } | null)
     | ({
         relationTo: 'utilisateurs';
@@ -596,6 +651,18 @@ export interface DemandesEssaiSelect<T extends boolean = true> {
   statut?: T;
   notes?: T;
   consentement?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "messages_select".
+ */
+export interface MessagesSelect<T extends boolean = true> {
+  prenom?: T;
+  reponse?: T;
+  message?: T;
+  traite?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -764,6 +831,26 @@ export interface MediasSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "videos_select".
+ */
+export interface VideosSelect<T extends boolean = true> {
+  titre?: T;
+  version?: T;
+  _objectKey?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "utilisateurs_select".
  */
 export interface UtilisateursSelect<T extends boolean = true> {
@@ -864,7 +951,7 @@ export interface CreneauxEssai {
    */
   aApporter?: string[] | null;
   /**
-   * Jamais affichée sur le site. Vide : les réservations restent visibles ici.
+   * Jamais affichée sur le site. Vide : tout reste visible dans cet admin.
    */
   emailNotification?: string | null;
   updatedAt?: string | null;
@@ -973,6 +1060,11 @@ export interface LaSalle {
       }[]
     | null;
   galerie?: (number | Photo)[] | null;
+  video?: (number | null) | Video;
+  /**
+   * Sans elle, la vidéo n’apparaît pas sur le site.
+   */
+  affiche?: (number | null) | Photo;
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -1026,6 +1118,49 @@ export interface Seo {
    * Une photo en largeur, d’au moins 1 200 pixels.
    */
   image?: (number | null) | Photo;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Tout est sur l’extrait Kbis ou l’avis de situation INSEE du club.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages-legales".
+ */
+export interface PagesLegales {
+  id: number;
+  /**
+   * Obligatoire par la loi. Le nom officiel, pas « AC GYM ».
+   */
+  raisonSociale?: string | null;
+  /**
+   * Obligatoire par la loi. Exemple : « SARL au capital de 5 000 € ».
+   */
+  formeJuridique?: string | null;
+  /**
+   * Obligatoire par la loi. Elle peut être différente de celle de la salle.
+   */
+  siege?: string | null;
+  /**
+   * Obligatoire par la loi. 14 chiffres.
+   */
+  siret?: string | null;
+  /**
+   * Obligatoire par la loi. Exemple : « RCS Saint-Pierre 123 456 789 ».
+   */
+  registre?: string | null;
+  /**
+   * Obligatoire par la loi. En général, le gérant.
+   */
+  directeur?: string | null;
+  /**
+   * Si l’entreprise en a un.
+   */
+  tva?: string | null;
+  /**
+   * Obligatoire pour toute entreprise qui vend à des particuliers : nom, adresse et site du médiateur choisi.
+   */
+  mediateur?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1131,6 +1266,8 @@ export interface LaSalleSelect<T extends boolean = true> {
         id?: T;
       };
   galerie?: T;
+  video?: T;
+  affiche?: T;
   _status?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1175,6 +1312,23 @@ export interface SeoSelect<T extends boolean = true> {
   titre?: T;
   description?: T;
   image?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages-legales_select".
+ */
+export interface PagesLegalesSelect<T extends boolean = true> {
+  raisonSociale?: T;
+  formeJuridique?: T;
+  siege?: T;
+  siret?: T;
+  registre?: T;
+  directeur?: T;
+  tva?: T;
+  mediateur?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

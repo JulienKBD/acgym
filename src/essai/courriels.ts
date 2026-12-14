@@ -1,4 +1,5 @@
 import type { Payload } from 'payload'
+import { envoyer, signalerEmailPerdu, type Courriel } from '../formulaires/courriel'
 import {
   afficherHeure,
   direLeJour,
@@ -9,9 +10,6 @@ import {
 import type { DemandeEssai } from '../payload-types'
 import { adresseDuClub, lienItineraire } from '../site/navigation'
 import { OBJECTIFS } from './objectifs'
-
-type Ligne = string | { lien: string; texte: string }
-type Courriel = { to: string; subject: string; lignes: Ligne[] }
 
 /** Prévient le club et confirme à la personne. N'échoue jamais : la réservation, elle, est faite. */
 export async function prevenir(payload: Payload, reservation: DemandeEssai): Promise<void> {
@@ -59,48 +57,13 @@ export async function prevenir(payload: Payload, reservation: DemandeEssai): Pro
       [pourLeClub, pourLaPersonne].map((courriel) => courriel && envoyer(payload, courriel)),
     )
   } catch (erreur) {
-    signaler(erreur)
+    signalerEmailPerdu(erreur)
   }
 }
-
-async function envoyer(payload: Payload, { to, subject, lignes }: Courriel): Promise<void> {
-  try {
-    await payload.sendEmail({ to, subject, ...mettreEnPage(lignes) })
-  } catch (erreur) {
-    signaler(erreur)
-  }
-}
-
-const signaler = (erreur: unknown) =>
-  console.error(JSON.stringify({ level: 'error', msg: `Email non envoyé : ${String(erreur)}` }))
 
 /** « mardi 15 décembre à 9h30 » */
 export function direLeCreneau(instant: string): string {
   const date = new Date(instant)
   const heure = afficherHeure(minutesEnHeure(minutesReunion(date)))
   return `${direLeJour(jourReunion(date))} à ${heure}`
-}
-
-const ENTITES: Record<string, string> = {
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&#39;',
-}
-const echapper = (texte: string) => texte.replace(/[&<>"']/g, (signe) => ENTITES[signe]!)
-
-function mettreEnPage(lignes: Ligne[]): { html: string; text: string } {
-  const html = lignes.map((ligne) =>
-    typeof ligne === 'string'
-      ? `<p>${echapper(ligne)}</p>`
-      : `<p><a href="${echapper(ligne.lien)}">${echapper(ligne.texte)}</a></p>`,
-  )
-  const text = lignes.map((ligne) =>
-    typeof ligne === 'string' ? ligne : `${ligne.texte} : ${ligne.lien}`,
-  )
-  return {
-    html: `<div lang="fr" style="font:16px/1.5 sans-serif;color:#0a0a0b">${html.join('')}</div>`,
-    text: text.join('\n\n'),
-  }
 }

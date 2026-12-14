@@ -56,3 +56,27 @@ export async function seConnecter(page: Page, role: keyof typeof COMPTES = 'gera
   await page.getByRole('button', { name: 'Se connecter' }).click()
   await page.waitForURL('**/admin')
 }
+
+/** Le widget de Turnstile, sans réseau. La vérification côté serveur, elle, a bien lieu. */
+export async function imiterTurnstile(page: Page, jeton = 'humain') {
+  await page.route('https://challenges.cloudflare.com/**', (route) =>
+    route.fulfill({
+      contentType: 'text/javascript',
+      body: `window.turnstile = {
+        render(_, { callback }) { this.donner = () => setTimeout(() => callback('${jeton}'), 30); this.donner(); return 'w' },
+        reset() { this.donner() },
+      }`,
+    }),
+  )
+}
+
+/** Rien ne dépasse à droite, même sur un très petit téléphone. */
+export async function verifierLargeur(page: Page) {
+  for (const width of [320, 375, 768, 1024]) {
+    await page.setViewportSize({ width, height: 700 })
+    const depassement = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    )
+    expect(depassement, `${width} px de large`).toBe(0)
+  }
+}

@@ -18,7 +18,7 @@ const COLONNES: [Evenement, string][] = [
 /** En haut de l'accueil du back-office : qui vient bientôt, et ce que le site rapporte. */
 export async function TableauDeBord({ payload }: { payload: Payload }) {
   const maintenant = new Date()
-  const [{ docs: seances }, dernieres] = await Promise.all([
+  const [{ docs: seances }, { totalDocs: messages }, dernieres] = await Promise.all([
     payload.find({
       collection: 'demandes-essai',
       where: {
@@ -28,6 +28,7 @@ export async function TableauDeBord({ payload }: { payload: Payload }) {
       sort: 'creneau',
       limit: SEANCES,
     }),
+    payload.count({ collection: 'messages', where: { traite: { not_equals: true } } }),
     semaines(payload, maintenant, SEMAINES),
   ])
 
@@ -46,6 +47,13 @@ export async function TableauDeBord({ payload }: { payload: Payload }) {
               </li>
             ))}
           </ul>
+        )}
+        {messages > 0 && (
+          <p>
+            <a href="/admin/collections/messages">
+              {messages === 1 ? '1 message attend' : `${messages} messages attendent`} une réponse
+            </a>
+          </p>
         )}
       </section>
 

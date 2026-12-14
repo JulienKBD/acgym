@@ -20,6 +20,18 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   await db.run(sql`CREATE INDEX \`demandes_essai_statut_idx\` ON \`demandes_essai\` (\`statut\`);`)
   await db.run(sql`CREATE INDEX \`demandes_essai_updated_at_idx\` ON \`demandes_essai\` (\`updated_at\`);`)
   await db.run(sql`CREATE INDEX \`demandes_essai_created_at_idx\` ON \`demandes_essai\` (\`created_at\`);`)
+  await db.run(sql`CREATE TABLE \`messages\` (
+  	\`id\` integer PRIMARY KEY NOT NULL,
+  	\`prenom\` text NOT NULL,
+  	\`reponse\` text NOT NULL,
+  	\`message\` text NOT NULL,
+  	\`traite\` integer DEFAULT false,
+  	\`updated_at\` text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL,
+  	\`created_at\` text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL
+  );
+  `)
+  await db.run(sql`CREATE INDEX \`messages_updated_at_idx\` ON \`messages\` (\`updated_at\`);`)
+  await db.run(sql`CREATE INDEX \`messages_created_at_idx\` ON \`messages\` (\`created_at\`);`)
   await db.run(sql`CREATE TABLE \`cours\` (
   	\`id\` integer PRIMARY KEY NOT NULL,
   	\`nom\` text,
@@ -457,6 +469,27 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   await db.run(sql`CREATE INDEX \`medias_updated_at_idx\` ON \`medias\` (\`updated_at\`);`)
   await db.run(sql`CREATE INDEX \`medias_created_at_idx\` ON \`medias\` (\`created_at\`);`)
   await db.run(sql`CREATE UNIQUE INDEX \`medias_filename_idx\` ON \`medias\` (\`filename\`);`)
+  await db.run(sql`CREATE TABLE \`videos\` (
+  	\`id\` integer PRIMARY KEY NOT NULL,
+  	\`titre\` text NOT NULL,
+  	\`version\` text,
+  	\`_objectkey\` text,
+  	\`updated_at\` text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL,
+  	\`created_at\` text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL,
+  	\`url\` text,
+  	\`thumbnail_u_r_l\` text,
+  	\`filename\` text,
+  	\`mime_type\` text,
+  	\`filesize\` numeric,
+  	\`width\` numeric,
+  	\`height\` numeric,
+  	\`focal_x\` numeric,
+  	\`focal_y\` numeric
+  );
+  `)
+  await db.run(sql`CREATE INDEX \`videos_updated_at_idx\` ON \`videos\` (\`updated_at\`);`)
+  await db.run(sql`CREATE INDEX \`videos_created_at_idx\` ON \`videos\` (\`created_at\`);`)
+  await db.run(sql`CREATE UNIQUE INDEX \`videos_filename_idx\` ON \`videos\` (\`filename\`);`)
   await db.run(sql`CREATE TABLE \`utilisateurs_sessions\` (
   	\`_order\` integer NOT NULL,
   	\`_parent_id\` integer NOT NULL,
@@ -522,6 +555,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	\`parent_id\` integer NOT NULL,
   	\`path\` text NOT NULL,
   	\`demandes_essai_id\` integer,
+  	\`messages_id\` integer,
   	\`cours_id\` integer,
   	\`types_cours_id\` integer,
   	\`fermetures_id\` integer,
@@ -532,10 +566,12 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	\`articles_id\` integer,
   	\`categories_id\` integer,
   	\`medias_id\` integer,
+  	\`videos_id\` integer,
   	\`utilisateurs_id\` integer,
   	\`mesures_id\` integer,
   	FOREIGN KEY (\`parent_id\`) REFERENCES \`payload_locked_documents\`(\`id\`) ON UPDATE no action ON DELETE cascade,
   	FOREIGN KEY (\`demandes_essai_id\`) REFERENCES \`demandes_essai\`(\`id\`) ON UPDATE no action ON DELETE cascade,
+  	FOREIGN KEY (\`messages_id\`) REFERENCES \`messages\`(\`id\`) ON UPDATE no action ON DELETE cascade,
   	FOREIGN KEY (\`cours_id\`) REFERENCES \`cours\`(\`id\`) ON UPDATE no action ON DELETE cascade,
   	FOREIGN KEY (\`types_cours_id\`) REFERENCES \`types_cours\`(\`id\`) ON UPDATE no action ON DELETE cascade,
   	FOREIGN KEY (\`fermetures_id\`) REFERENCES \`fermetures\`(\`id\`) ON UPDATE no action ON DELETE cascade,
@@ -546,6 +582,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	FOREIGN KEY (\`articles_id\`) REFERENCES \`articles\`(\`id\`) ON UPDATE no action ON DELETE cascade,
   	FOREIGN KEY (\`categories_id\`) REFERENCES \`categories\`(\`id\`) ON UPDATE no action ON DELETE cascade,
   	FOREIGN KEY (\`medias_id\`) REFERENCES \`medias\`(\`id\`) ON UPDATE no action ON DELETE cascade,
+  	FOREIGN KEY (\`videos_id\`) REFERENCES \`videos\`(\`id\`) ON UPDATE no action ON DELETE cascade,
   	FOREIGN KEY (\`utilisateurs_id\`) REFERENCES \`utilisateurs\`(\`id\`) ON UPDATE no action ON DELETE cascade,
   	FOREIGN KEY (\`mesures_id\`) REFERENCES \`mesures\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
@@ -554,6 +591,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_parent_idx\` ON \`payload_locked_documents_rels\` (\`parent_id\`);`)
   await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_path_idx\` ON \`payload_locked_documents_rels\` (\`path\`);`)
   await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_demandes_essai_id_idx\` ON \`payload_locked_documents_rels\` (\`demandes_essai_id\`);`)
+  await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_messages_id_idx\` ON \`payload_locked_documents_rels\` (\`messages_id\`);`)
   await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_cours_id_idx\` ON \`payload_locked_documents_rels\` (\`cours_id\`);`)
   await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_types_cours_id_idx\` ON \`payload_locked_documents_rels\` (\`types_cours_id\`);`)
   await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_fermetures_id_idx\` ON \`payload_locked_documents_rels\` (\`fermetures_id\`);`)
@@ -564,6 +602,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_articles_id_idx\` ON \`payload_locked_documents_rels\` (\`articles_id\`);`)
   await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_categories_id_idx\` ON \`payload_locked_documents_rels\` (\`categories_id\`);`)
   await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_medias_id_idx\` ON \`payload_locked_documents_rels\` (\`medias_id\`);`)
+  await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_videos_id_idx\` ON \`payload_locked_documents_rels\` (\`videos_id\`);`)
   await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_utilisateurs_id_idx\` ON \`payload_locked_documents_rels\` (\`utilisateurs_id\`);`)
   await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_mesures_id_idx\` ON \`payload_locked_documents_rels\` (\`mesures_id\`);`)
   await db.run(sql`CREATE TABLE \`payload_preferences\` (
@@ -860,11 +899,17 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   await db.run(sql`CREATE TABLE \`la_salle\` (
   	\`id\` integer PRIMARY KEY NOT NULL,
   	\`presentation\` text,
+  	\`video_id\` integer,
+  	\`affiche_id\` integer,
   	\`_status\` text DEFAULT 'draft',
   	\`updated_at\` text,
-  	\`created_at\` text
+  	\`created_at\` text,
+  	FOREIGN KEY (\`video_id\`) REFERENCES \`videos\`(\`id\`) ON UPDATE no action ON DELETE set null,
+  	FOREIGN KEY (\`affiche_id\`) REFERENCES \`medias\`(\`id\`) ON UPDATE no action ON DELETE set null
   );
   `)
+  await db.run(sql`CREATE INDEX \`la_salle_video_idx\` ON \`la_salle\` (\`video_id\`);`)
+  await db.run(sql`CREATE INDEX \`la_salle_affiche_idx\` ON \`la_salle\` (\`affiche_id\`);`)
   await db.run(sql`CREATE INDEX \`la_salle__status_idx\` ON \`la_salle\` (\`_status\`);`)
   await db.run(sql`CREATE TABLE \`la_salle_texts\` (
   	\`id\` integer PRIMARY KEY NOT NULL,
@@ -908,14 +953,20 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   await db.run(sql`CREATE TABLE \`_la_salle_v\` (
   	\`id\` integer PRIMARY KEY NOT NULL,
   	\`version_presentation\` text,
+  	\`version_video_id\` integer,
+  	\`version_affiche_id\` integer,
   	\`version__status\` text DEFAULT 'draft',
   	\`version_updated_at\` text,
   	\`version_created_at\` text,
   	\`created_at\` text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL,
   	\`updated_at\` text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL,
-  	\`latest\` integer
+  	\`latest\` integer,
+  	FOREIGN KEY (\`version_video_id\`) REFERENCES \`videos\`(\`id\`) ON UPDATE no action ON DELETE set null,
+  	FOREIGN KEY (\`version_affiche_id\`) REFERENCES \`medias\`(\`id\`) ON UPDATE no action ON DELETE set null
   );
   `)
+  await db.run(sql`CREATE INDEX \`_la_salle_v_version_version_video_idx\` ON \`_la_salle_v\` (\`version_video_id\`);`)
+  await db.run(sql`CREATE INDEX \`_la_salle_v_version_version_affiche_idx\` ON \`_la_salle_v\` (\`version_affiche_id\`);`)
   await db.run(sql`CREATE INDEX \`_la_salle_v_version_version__status_idx\` ON \`_la_salle_v\` (\`version__status\`);`)
   await db.run(sql`CREATE INDEX \`_la_salle_v_created_at_idx\` ON \`_la_salle_v\` (\`created_at\`);`)
   await db.run(sql`CREATE INDEX \`_la_salle_v_updated_at_idx\` ON \`_la_salle_v\` (\`updated_at\`);`)
@@ -1061,10 +1112,43 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   await db.run(sql`CREATE INDEX \`_seo_v_version_version_image_idx\` ON \`_seo_v\` (\`version_image_id\`);`)
   await db.run(sql`CREATE INDEX \`_seo_v_created_at_idx\` ON \`_seo_v\` (\`created_at\`);`)
   await db.run(sql`CREATE INDEX \`_seo_v_updated_at_idx\` ON \`_seo_v\` (\`updated_at\`);`)
+  await db.run(sql`CREATE TABLE \`pages_legales\` (
+  	\`id\` integer PRIMARY KEY NOT NULL,
+  	\`raison_sociale\` text,
+  	\`forme_juridique\` text,
+  	\`siege\` text,
+  	\`siret\` text,
+  	\`registre\` text,
+  	\`directeur\` text,
+  	\`tva\` text,
+  	\`mediateur\` text,
+  	\`updated_at\` text,
+  	\`created_at\` text
+  );
+  `)
+  await db.run(sql`CREATE TABLE \`_pages_legales_v\` (
+  	\`id\` integer PRIMARY KEY NOT NULL,
+  	\`version_raison_sociale\` text,
+  	\`version_forme_juridique\` text,
+  	\`version_siege\` text,
+  	\`version_siret\` text,
+  	\`version_registre\` text,
+  	\`version_directeur\` text,
+  	\`version_tva\` text,
+  	\`version_mediateur\` text,
+  	\`version_updated_at\` text,
+  	\`version_created_at\` text,
+  	\`created_at\` text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL,
+  	\`updated_at\` text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL
+  );
+  `)
+  await db.run(sql`CREATE INDEX \`_pages_legales_v_created_at_idx\` ON \`_pages_legales_v\` (\`created_at\`);`)
+  await db.run(sql`CREATE INDEX \`_pages_legales_v_updated_at_idx\` ON \`_pages_legales_v\` (\`updated_at\`);`)
 }
 
 export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {
   await db.run(sql`DROP TABLE \`demandes_essai\`;`)
+  await db.run(sql`DROP TABLE \`messages\`;`)
   await db.run(sql`DROP TABLE \`cours\`;`)
   await db.run(sql`DROP TABLE \`_cours_v\`;`)
   await db.run(sql`DROP TABLE \`types_cours\`;`)
@@ -1088,6 +1172,7 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   await db.run(sql`DROP TABLE \`_articles_v\`;`)
   await db.run(sql`DROP TABLE \`categories\`;`)
   await db.run(sql`DROP TABLE \`medias\`;`)
+  await db.run(sql`DROP TABLE \`videos\`;`)
   await db.run(sql`DROP TABLE \`utilisateurs_sessions\`;`)
   await db.run(sql`DROP TABLE \`utilisateurs\`;`)
   await db.run(sql`DROP TABLE \`mesures\`;`)
@@ -1131,4 +1216,6 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   await db.run(sql`DROP TABLE \`_infos_club_v\`;`)
   await db.run(sql`DROP TABLE \`seo\`;`)
   await db.run(sql`DROP TABLE \`_seo_v\`;`)
+  await db.run(sql`DROP TABLE \`pages_legales\`;`)
+  await db.run(sql`DROP TABLE \`_pages_legales_v\`;`)
 }

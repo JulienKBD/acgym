@@ -2,7 +2,14 @@ import { lireTelephone } from '../lib/telephone'
 import type { InfosClub } from '../payload-types'
 
 /** Les pages du menu et du pied de page. */
-export const PAGES = [{ href: '/formules', nom: 'Formules' }] as const
+export const PAGES = [
+  { href: '/formules', nom: 'Formules' },
+  { href: '/la-salle', nom: 'La salle' },
+  { href: '/planning', nom: 'Planning' },
+  { href: '/conseils', nom: 'Conseils' },
+  { href: '/contact', nom: 'Contact' },
+] as const
+export type PageDuMenu = (typeof PAGES)[number]
 
 type Club = Partial<InfosClub>
 

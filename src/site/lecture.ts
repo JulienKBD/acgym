@@ -1,15 +1,20 @@
 import type { Payload } from 'payload'
+import { PAGES, type PageDuMenu } from './navigation'
 import { dateDuJour, jourReunion } from '../lib/temps'
 import { EN_TETE_APERCU } from '../porte/entetes'
 import type {
   Accueil,
+  Article,
   Avis,
   BandeauPromo,
+  Categorie,
   Coach,
+  Cours,
   Fermeture,
   Formule,
   InfosClub,
   LaSalle,
+  PagesLegales,
   Question,
   Seo,
 } from '../payload-types'
@@ -28,6 +33,17 @@ export async function ouvrirLecture(payload: Payload, entetes: Headers) {
   const droits = { overrideAccess: false, user, draft: user !== null } as const
   const liste = { ...droits, pagination: false, sort: '_order' } as const
 
+  const existe = async (collection: 'cours' | 'articles') =>
+    (
+      await payload.find({
+        collection,
+        ...droits,
+        limit: 1,
+        depth: 0,
+        select: { slug: true } as object,
+      })
+    ).docs.length > 0
+
   return {
     apercu: demande ? (user ? 'brouillons' : 'deconnecte') : undefined,
 
@@ -44,6 +60,10 @@ export async function ouvrirLecture(payload: Payload, entetes: Headers) {
       payload.findGlobal({ slug: 'bandeau-promo', ...droits }),
     ),
     seo: uneFois((): Promise<Partial<Seo>> => payload.findGlobal({ slug: 'seo', ...droits })),
+
+    legal: uneFois((): Promise<Partial<PagesLegales>> =>
+      payload.findGlobal({ slug: 'pages-legales', ...droits }),
+    ),
 
     formules: uneFois(async (): Promise<Formule[]> =>
       complets((await payload.find({ collection: 'formules', ...liste })).docs, 'nom', 'prix'),
@@ -71,6 +91,44 @@ export async function ouvrirLecture(payload: Payload, entetes: Headers) {
       return complets(docs, 'question', 'reponse')
     },
 
+    /** Du lundi matin au dimanche soir. */
+    cours: async (): Promise<Cours[]> => {
+      const { docs } = await payload.find({ collection: 'cours', ...liste, sort: 'rang' })
+      return complets(docs, 'nom', 'jour', 'debut', 'fin')
+    },
+
+    /** Du plus récent au plus ancien, sans leur texte : il peut être long. */
+    articles: async (): Promise<ResumeArticle[]> => {
+      const { docs } = await payload.find({
+        collection: 'articles',
+        ...liste,
+        sort: '-date',
+        select: { contenu: false },
+      })
+      return complets(docs as ResumeArticle[], 'titre', 'slug', 'date')
+    },
+
+    article: async (slug: string): Promise<Article | undefined> => {
+      const { docs } = await payload.find({
+        collection: 'articles',
+        ...droits,
+        where: { slug: { equals: slug } },
+        limit: 1,
+      })
+      return complets(docs, 'titre', 'contenu', 'date')[0]
+    },
+
+    categories: async (): Promise<Categorie[]> =>
+      complets((await payload.find({ collection: 'categories', ...liste })).docs, 'slug'),
+
+    /** Une page encore vide n'apparaît pas dans le menu. */
+    pagesDuMenu: uneFois(async (): Promise<PageDuMenu[]> => {
+      const [cours, articles] = await Promise.all([existe('cours'), existe('articles')])
+      return PAGES.filter(
+        ({ href }) => (cours || href !== '/planning') && (articles || href !== '/conseils'),
+      )
+    }),
+
     /** Réglage privé (il contient l'adresse de notification) : seule cette liste en sort. */
     aApporter: async (): Promise<string[]> =>
       (await payload.findGlobal({ slug: 'creneaux-essai' })).aApporter ?? [],
@@ -94,6 +152,8 @@ export async function ouvrirLecture(payload: Payload, entetes: Headers) {
     },
   } as const
 }
+
+export type ResumeArticle = Omit<Article, 'contenu'>
 
 export type Lecture = Awaited<ReturnType<typeof ouvrirLecture>>
 

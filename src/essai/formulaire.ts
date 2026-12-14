@@ -1,29 +1,15 @@
 import type { Payload } from 'payload'
+import { recevoir, refuser } from '../formulaires/recevoir'
 import { compter } from '../mesures/mesures'
 import { prevenir } from './courriels'
 import { reserver } from './reserver'
-import { lireSaisie, type Erreurs } from './saisie'
-import { verifierTurnstile } from './turnstile'
-
-/** Ce que le navigateur reçoit quand la réservation n'a pas abouti. */
-export type Refus = { erreurs: Erreurs } | { raison: 'robot' | 'pris' | 'deja' }
-
-const TAILLE_MAX = 10_000
-
-const refuser = (status: number, refus: Refus) => Response.json(refus, { status })
+import { lireSaisie } from './saisie'
 
 export async function traiterReservation(payload: Payload, requete: Request): Promise<Response> {
-  const brut = await lireCorps(requete)
-  const lue = lireSaisie(brut)
-  if (!lue.ok) return refuser(422, { erreurs: lue.erreurs })
+  const recue = await recevoir(requete, lireSaisie)
+  if ('refus' in recue) return recue.refus
 
-  // « site » est un champ piège, invisible : seul un robot le remplit.
-  const { site, jeton } = brut as { site?: unknown; jeton?: unknown }
-  if (site || !(await verifierTurnstile(jeton, requete.url))) {
-    return refuser(403, { raison: 'robot' })
-  }
-
-  const resultat = await reserver(payload, lue.saisie, new Date())
+  const resultat = await reserver(payload, recue.saisie, new Date())
   if (!resultat.ok) return refuser(409, { raison: resultat.raison })
 
   await Promise.all([
@@ -34,15 +20,5 @@ export async function traiterReservation(payload: Payload, requete: Request): Pr
       ),
     ),
   ])
-  return Response.json({ creneau: lue.saisie.creneau }, { status: 201 })
-}
-
-async function lireCorps(requete: Request): Promise<unknown> {
-  const texte = await requete.text()
-  if (texte.length > TAILLE_MAX) return null
-  try {
-    return JSON.parse(texte)
-  } catch {
-    return null
-  }
+  return Response.json({ creneau: recue.saisie.creneau }, { status: 201 })
 }

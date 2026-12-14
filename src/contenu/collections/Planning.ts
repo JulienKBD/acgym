@@ -9,6 +9,7 @@ import {
   collectionPubliee,
   heureVoisine,
 } from '../champs'
+import { apercuDe } from '../ecrans/presentation'
 
 const MINUIT = 24 * 60
 
@@ -38,6 +39,7 @@ export const Cours: CollectionConfig = {
     useAsTitle: 'nom',
     defaultColumns: ['nom', 'jour', 'debut', 'fin', 'coach', '_status'],
     group: 'Planning',
+    preview: () => apercuDe('/planning'),
     description:
       'Un cours par créneau. Pour répéter un cours un autre jour, ouvre-le et duplique-le.',
   },

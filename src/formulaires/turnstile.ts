@@ -9,7 +9,7 @@ export async function verifierTurnstile(jeton: unknown, adresse: string): Promis
   const { TURNSTILE_SECRET, TURNSTILE_URL } = process.env
   if (!TURNSTILE_SECRET) {
     if (estLocale(adresse)) return true
-    signaler('TURNSTILE_SECRET manque : aucune réservation n’est possible')
+    signaler('TURNSTILE_SECRET manque : aucun formulaire ne marche')
     return false
   }
   if (typeof jeton !== 'string' || !jeton || jeton.length > JETON_MAX) return false

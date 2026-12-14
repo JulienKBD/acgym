@@ -13,7 +13,7 @@ export const courriels: EmailAdapter<void> = () => {
     name: 'resend',
     defaultFromName: 'AC GYM',
     defaultFromAddress: EMAIL_EXPEDITEUR,
-    sendEmail: async ({ to, subject, html, text }) => {
+    sendEmail: async ({ to, replyTo, subject, html, text }) => {
       const { RESEND_API_KEY, RESEND_URL, EMAIL_EXPEDITEUR } = process.env
       if (!RESEND_API_KEY || !EMAIL_EXPEDITEUR) {
         console.warn(
@@ -31,6 +31,7 @@ export const courriels: EmailAdapter<void> = () => {
         body: JSON.stringify({
           from: `AC GYM <${EMAIL_EXPEDITEUR}>`,
           to: adresses(to),
+          ...(typeof replyTo === 'string' ? { reply_to: replyTo } : {}),
           subject,
           html,
           text,

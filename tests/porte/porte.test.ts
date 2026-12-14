@@ -137,6 +137,15 @@ describe('pages publiques', () => {
     expect(reponse.headers.get('Cache-Tag')).toBe('site')
   })
 
+  test.each(['/inconnue', '/introuvable'])(
+    '%s montre la page du site prévue pour ça, avec le bon statut',
+    async (chemin) => {
+      const reponse = await demander(SITE + chemin)
+      expect(reponse.status).toBe(404)
+      expect(await reponse.text()).toContain('Pas de page ici')
+    },
+  )
+
   test('une redirection garde son adresse d’arrivée', async () => {
     const reponse = await demander(`${SITE}/ancienne`)
 
@@ -273,6 +282,11 @@ describe('limitation de débit des formulaires', () => {
     expect(await visiteur('203.0.113.2', 'reserver', 'POST')).toBe(200)
     // Elle peut toujours revoir les créneaux.
     expect(await visiteur('203.0.113.1', 'creneaux', 'GET')).toBe(200)
+  })
+
+  test('les messages aussi', async () => {
+    const statuts = await plusieurs(4, () => visiteur('203.0.113.4', 'contact', 'POST'))
+    expect(statuts).toEqual([200, 200, 200, 429])
   })
 
   test('les lectures et les clics ont leur propre limite, plus large', async () => {

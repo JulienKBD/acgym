@@ -68,7 +68,7 @@ test('chaque écran parle français, sans reste technique', async ({ page }) => 
   const adresses = await menu.evaluateAll((liens: HTMLAnchorElement[]) =>
     liens.map((lien) => new URL(lien.href).pathname),
   )
-  expect(adresses).toHaveLength(18)
+  expect(adresses).toHaveLength(21)
 
   for (const adresse of adresses) {
     await page.goto(adresse)

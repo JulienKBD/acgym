@@ -1,21 +1,15 @@
 import type { Page } from '@playwright/test'
-import { attendreSansDefiler, expect, seConnecter, test, verifierAccessibilite } from './aides'
+import {
+  attendreSansDefiler,
+  expect,
+  imiterTurnstile,
+  seConnecter,
+  test,
+  verifierAccessibilite,
+} from './aides'
 import { ADRESSE_DES_SERVICES } from './reglages'
 
 type Courriel = { to: string[]; subject: string; text: string }
-
-/** Le widget de Turnstile, sans réseau. La vérification côté serveur, elle, a bien lieu. */
-async function imiterTurnstile(page: Page, jeton = 'humain') {
-  await page.route('https://challenges.cloudflare.com/**', (route) =>
-    route.fulfill({
-      contentType: 'text/javascript',
-      body: `window.turnstile = {
-        render(_, { callback }) { this.donner = () => setTimeout(() => callback('${jeton}'), 30); this.donner(); return 'w' },
-        reset() { this.donner() },
-      }`,
-    }),
-  )
-}
 
 const heures = (page: Page) => page.getByRole('group', { name: 'Heure' }).getByRole('radio')
 const envoyer = (page: Page) =>

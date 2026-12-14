@@ -11,7 +11,7 @@ export const LaSalle: GlobalConfig = {
   admin: {
     group: 'Contenu du site',
     hidden: masqueSauf('admin', 'gerant'),
-    preview: () => apercuDe('/'),
+    preview: () => apercuDe('/la-salle'),
   },
   access: { read: publie, update: direction },
   fields: [
@@ -55,6 +55,23 @@ export const LaSalle: GlobalConfig = {
       relationTo: 'medias',
       hasMany: true,
       maxRows: 24,
+    },
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'video',
+          label: 'Vidéo',
+          type: 'upload',
+          relationTo: 'videos',
+          admin: { width: '50%' },
+        },
+        champPhoto({
+          name: 'affiche',
+          label: 'Photo affichée avant la lecture',
+          admin: { width: '50%', description: 'Sans elle, la vidéo n’apparaît pas sur le site.' },
+        }),
+      ],
     },
   ],
 }

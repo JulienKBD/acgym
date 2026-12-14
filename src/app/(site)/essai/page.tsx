@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
-import type { ReactNode } from 'react'
 import { OBJECTIFS } from '../../../essai/objectifs'
 import { resumerHoraires } from '../../../lib/ouverture'
 import manifeste from '../../../navigateur/manifeste.json'
 import { CarteAvis } from '../../../site/composants/CarteAvis'
+import { Champ, Erreur, Formulaire } from '../../../site/composants/Formulaire'
 import { HautDePage } from '../../../site/composants/HautDePage'
 import { Icone } from '../../../site/composants/Icones'
 import { Volt } from '../../../site/composants/Section'
@@ -59,14 +59,7 @@ export default async function Essai() {
             </p>
           </noscript>
 
-          <form
-            method="post"
-            action="/actions/reserver"
-            data-essai
-            data-cle={process.env.TURNSTILE_CLE || undefined}
-            data-telephone={club.telephone}
-            className="grid gap-8"
-          >
+          <Formulaire action="reserver" club={club} bouton="Réserver mon essai gratuit">
             <fieldset aria-describedby="erreur-creneau" className="min-w-0">
               <legend className="text-petit font-titre uppercase">Quand viens-tu ?</legend>
               {/* La hauteur est retenue d'avance : rien ne bouge quand les créneaux arrivent. */}
@@ -140,12 +133,6 @@ export default async function Essai() {
               </Champ>
             </div>
 
-            {/* Champ piège : invisible, hors du clavier et des lecteurs d'écran. */}
-            <div aria-hidden="true" className="hidden">
-              <label htmlFor="site">Ne remplis pas ce champ</label>
-              <input id="site" name="site" tabIndex={-1} autoComplete="off" />
-            </div>
-
             <div>
               <label className="flex cursor-pointer items-start gap-3">
                 <input
@@ -168,15 +155,7 @@ export default async function Essai() {
                 </a>
               </p>
             </div>
-
-            <div>
-              <div data-robots />
-              <p data-message role="alert" className="erreur mb-4 text-lg empty:hidden" />
-              <button type="submit" disabled className="bouton bouton-principal">
-                Réserver mon essai gratuit
-              </button>
-            </div>
-          </form>
+          </Formulaire>
 
           <template id="modele-choix">
             <label className="choix">
@@ -222,27 +201,3 @@ export default async function Essai() {
     </>
   )
 }
-
-const Erreur = ({ champ }: { champ: string }) => (
-  <p id={`erreur-${champ}`} className="erreur mt-1.5 empty:hidden" />
-)
-
-const Champ = ({
-  nom,
-  libelle,
-  facultatif,
-  children,
-}: {
-  nom: string
-  libelle: string
-  facultatif?: boolean
-  children: ReactNode
-}) => (
-  <div>
-    <label htmlFor={nom} className="mb-1.5 block font-semibold">
-      {libelle} {facultatif && <span className="font-normal text-discret">(facultatif)</span>}
-    </label>
-    {children}
-    <Erreur champ={nom} />
-  </div>
-)

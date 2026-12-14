@@ -128,6 +128,76 @@
     }
   }
 
+  [aria-current] {
+    text-decoration: underline var(--color-volt);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.4em;
+  }
+
+  /* Le planning montre un jour à la fois sur téléphone. Sans JavaScript : tous, l'un sous l'autre. */
+  @media (width < 1024px) {
+    .jour-de-cours:not([data-choisi]) {
+      display: none;
+
+      @media (scripting: none) {
+        display: block;
+      }
+    }
+  }
+
+  @media (scripting: none) {
+    .avec-script {
+      display: none;
+    }
+  }
+
+  /* Textes longs : articles et pages légales. */
+  .texte {
+    max-width: 42rem;
+
+    & > * + * {
+      margin-top: 1.25rem;
+    }
+
+    & h2 {
+      margin-top: 2.75rem;
+      font-size: var(--text-petit);
+    }
+
+    & h3 {
+      margin-top: 2rem;
+      font-family: var(--font-texte);
+      font-weight: 650;
+      font-size: 1.125rem;
+      text-transform: none;
+    }
+
+    & ul,
+    & ol {
+      padding-left: 1.25rem;
+      list-style: disc;
+    }
+
+    & ol {
+      list-style: decimal;
+    }
+
+    & li + li {
+      margin-top: 0.5rem;
+    }
+
+    & a {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+
+    & blockquote {
+      padding-left: 1.25rem;
+      border-left: 3px solid var(--color-trait);
+      font-size: 1.25rem;
+    }
+  }
+
   .titre-de-colonne {
     margin-bottom: 0.75rem;
     font-family: var(--font-texte);

@@ -19,6 +19,7 @@ describe('classement des adresses', () => {
     ['/api/demandes-essai', 'admin'],
     ['/actions/essai', 'action'],
     ['/images/828/3f2a9c1b7d4e/photo.jpg.avif', 'image'],
+    ['/videos/3f2a9c1b7d4e/visite.mp4', 'video'],
   ])('%s → %s', (chemin, attendu) => {
     expect(genre(chemin)).toBe(attendu)
   })

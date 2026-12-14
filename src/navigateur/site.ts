@@ -61,6 +61,15 @@ if (menu) {
   })
 }
 
+/** La page où l'on est, dans le menu. Un article compte comme « Conseils ». */
+for (const lien of tous<HTMLAnchorElement>('a[data-page]')) {
+  const { pathname } = lien
+  if (location.pathname === pathname) lien.setAttribute('aria-current', 'page')
+  else if (pathname !== '/' && location.pathname.startsWith(`${pathname}/`)) {
+    lien.setAttribute('aria-current', 'true')
+  }
+}
+
 /** Essai, appel, itinéraire : un compteur par jour, rien sur la personne. */
 const CLICS = { essai: 'cta_click', appel: 'tel_click', itineraire: 'directions_click' } as const
 addEventListener('click', ({ target }) => {

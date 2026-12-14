@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 import { dateDuJour, jourReunion } from '../../lib/temps'
 import { equipe, publie } from '../acces'
 import { champAdresse, champCase, champJour, champPhoto, collectionPubliee } from '../champs'
+import { apercuDe } from '../ecrans/presentation'
 
 export const Categories: CollectionConfig = {
   slug: 'categories',
@@ -26,6 +27,7 @@ export const Articles: CollectionConfig = {
     useAsTitle: 'titre',
     defaultColumns: ['titre', 'categorie', 'date', '_status'],
     group: 'Conseils',
+    preview: ({ slug }) => (slug ? apercuDe(`/conseils/${String(slug)}`) : null),
   },
   access: { read: publie, create: equipe, update: equipe, delete: equipe },
   fields: [

@@ -23,6 +23,13 @@ test('base vide : tout se lit, rien ne manque au point de planter', async () => 
   expect(await site.coachs()).toEqual([])
   expect(await site.questions('accueil')).toEqual([])
   expect(await site.fermetures()).toEqual([])
+  expect(await site.cours()).toEqual([])
+  expect(await site.articles()).toEqual([])
+  expect(await site.article('rien')).toBeUndefined()
+  expect(await site.pagesDuMenu()).not.toContainEqual(
+    expect.objectContaining({ href: '/planning' }),
+  )
+  expect((await site.legal()).siret).toBeUndefined()
   expect((await site.accueil()).titre).toBeUndefined()
   expect((await site.club()).telephone).toBeUndefined()
   expect((await site.salle()).presentation).toBeUndefined()
@@ -191,5 +198,88 @@ describe('une fois le site rempli', () => {
     await fermer('À venir', 8)
     const motifs = (await (await visiteur()).fermetures()).map(({ motif }) => motif)
     expect(motifs).toEqual(['En cours', 'À venir'])
+  })
+})
+
+describe('planning et conseils', () => {
+  const contenu = {
+    root: {
+      type: 'root',
+      version: 1,
+      direction: null,
+      format: '' as const,
+      indent: 0,
+      children: [
+        {
+          type: 'paragraph',
+          version: 1,
+          children: [{ type: 'text', text: 'Bonjour', version: 1 }],
+        },
+      ],
+    },
+  }
+  let categorie: number
+
+  beforeAll(async () => {
+    const type = (await payload.create({ collection: 'types-cours', data: { nom: 'Cardio' } })).id
+    const cours = { type, fin: '20h', niveau: 'tous', _status: 'published' } as const
+    await payload.create({
+      collection: 'cours',
+      data: { ...cours, nom: 'Boxe', jour: 'mardi', debut: '18h' },
+    })
+    await payload.create({
+      collection: 'cours',
+      data: { ...cours, nom: 'Cycling', jour: 'lundi', debut: '19h' },
+    })
+    await payload.create({
+      collection: 'cours',
+      data: { ...cours, nom: 'Secret', jour: 'lundi', debut: '7h', _status: 'draft' },
+    })
+    await payload.create({ collection: 'cours', data: { nom: 'À moitié' }, draft: true } as never)
+
+    categorie = (await payload.create({ collection: 'categories', data: { nom: 'Nutrition' } })).id
+    const article = { extrait: 'Résumé', contenu, _status: 'published' } as const
+    await payload.create({
+      collection: 'articles',
+      data: { ...article, titre: 'Ancien', date: '2026-01-01T12:00:00.000Z', categorie },
+    })
+    await payload.create({
+      collection: 'articles',
+      data: { ...article, titre: 'Récent', date: '2026-06-01T12:00:00.000Z' },
+    })
+    await payload.create({
+      collection: 'articles',
+      data: { ...article, titre: 'Brouillon', date: '2026-07-01T12:00:00.000Z', _status: 'draft' },
+    })
+  })
+
+  test('les cours en ligne, du lundi au dimanche', async () => {
+    const cours = await (await visiteur()).cours()
+    expect(cours.map(({ nom }) => nom)).toEqual(['Cycling', 'Boxe'])
+    expect(cours[0]!.type).toMatchObject({ nom: 'Cardio' })
+  })
+
+  test('en aperçu, l’équipe voit aussi le cours en préparation, mais pas celui à moitié rempli', async () => {
+    const cours = await (await equipeEnApercu()).cours()
+    expect(cours.map(({ nom }) => nom)).toEqual(['Secret', 'Cycling', 'Boxe'])
+  })
+
+  test('les articles en ligne, du plus récent au plus ancien, sans leur texte', async () => {
+    const articles = await (await visiteur()).articles()
+    expect(articles.map(({ titre }) => titre)).toEqual(['Récent', 'Ancien'])
+    expect(articles[0]).not.toHaveProperty('contenu')
+  })
+
+  test('un article se lit à son adresse ; un brouillon, seulement en aperçu', async () => {
+    expect((await (await visiteur()).article('ancien'))?.categorie).toMatchObject({
+      slug: 'nutrition',
+    })
+    expect(await (await visiteur()).article('brouillon')).toBeUndefined()
+    expect((await (await equipeEnApercu()).article('brouillon'))?.titre).toBe('Brouillon')
+  })
+
+  test('le menu montre le planning et les conseils dès qu’il y a de quoi lire', async () => {
+    const hrefs = (await (await visiteur()).pagesDuMenu()).map(({ href }) => href)
+    expect(hrefs).toEqual(['/formules', '/la-salle', '/planning', '/conseils', '/contact'])
   })
 })

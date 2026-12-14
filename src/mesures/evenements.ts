@@ -19,6 +19,8 @@ export const EMPLACEMENTS = [
   'formules',
   'equipe',
   'questions',
+  'article',
+  'page-introuvable',
   'bas-de-page',
   'barre-mobile',
 ] as const

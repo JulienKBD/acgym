@@ -6,6 +6,7 @@ const TRACES = {
   menu: 'M4 8h16M4 16h16',
   fermer: 'M6 6l12 12M18 6 6 18',
   plus: 'M12 5v14M5 12h14',
+  lecture: 'M8 5.5v13l11-6.5Z',
   coche: 'M5 12.5l4.5 4.5L19 7.5',
 } as const
 

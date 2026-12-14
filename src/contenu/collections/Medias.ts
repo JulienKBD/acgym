@@ -1,10 +1,10 @@
-import { createHash } from 'node:crypto'
 import { APIError, type CollectionConfig } from 'payload'
 import { cacheDuSite } from '../../cache'
 import { adresseImage, nomPropre } from '../../images/adresses'
 import { estCouchee } from '../../images/orientation'
 import { effacerTailles } from '../../images/servir'
 import { direction, equipe } from '../acces'
+import { versionDuFichier } from '../version'
 
 /** Limite de Cloudflare Images pour une photo à redimensionner. */
 const POIDS_MAX = 20_000_000
@@ -48,13 +48,7 @@ export const creerMedias = (R2: R2Bucket): CollectionConfig => ({
         { value: 'droite', label: 'La droite' },
       ],
     },
-    {
-      // Début de l'empreinte MD5 du fichier, que R2 calcule aussi de son côté.
-      name: 'version',
-      type: 'text',
-      access: { create: () => false, update: () => false },
-      admin: { hidden: true },
-    },
+    versionDuFichier.champ,
   ],
   hooks: {
     beforeOperation: [
@@ -72,13 +66,11 @@ export const creerMedias = (R2: R2Bucket): CollectionConfig => ({
       },
     ],
     beforeChange: [
-      ({ data, req }) => {
-        if (!req.file) return data
-        const version = createHash('md5').update(req.file.data).digest('hex').slice(0, 12)
-        return estCouchee(req.file.data)
-          ? { ...data, version, width: data.height, height: data.width }
-          : { ...data, version }
-      },
+      versionDuFichier.calculer,
+      ({ data, req }) =>
+        req.file && estCouchee(req.file.data)
+          ? { ...data, width: data.height, height: data.width }
+          : data,
     ],
     afterChange: [
       async ({ doc, previousDoc }) => {

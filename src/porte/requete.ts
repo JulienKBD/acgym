@@ -3,6 +3,7 @@ import { classer } from './classement'
 import { CSP_FERMEE, cspAdmin, cspPage, EN_TETE_APERCU, habiller } from './entetes'
 import { etiquette, sansMoteurNext } from './nettoyage'
 import * as secours from './pages-de-secours'
+import { servirVideo } from './videos'
 
 /** Next.js et Payload, tels que construits par OpenNext. */
 export type Moteur = {
@@ -18,7 +19,11 @@ type Contexte = {
 
 const PAGES_EN_CACHE = 'public, max-age=60, stale-while-revalidate=2592000'
 const REPONSES_COURTES = 'public, max-age=60'
+const INTROUVABLE = '/introuvable'
 const REDIRECTIONS = 'public, max-age=2592000'
+
+/** Ces actions écrivent dans la base et envoient des emails. */
+const ENVOIS = ['/actions/reserver', '/actions/contact']
 
 const estLecture = ({ method }: Request) => method === 'GET' || method === 'HEAD'
 
@@ -53,6 +58,8 @@ export async function traiterRequete(
         return await repondreAction(contexte)
       case 'image':
         return await repondreImage(contexte)
+      case 'video':
+        return await repondreVideo(contexte)
       case 'interdit':
         return await secours.introuvable()
     }
@@ -71,7 +78,8 @@ function estVarianteDe(url: URL, officielle: string): boolean {
   return url.hostname.replace(/^www\./, '') === new URL(officielle).hostname
 }
 
-async function repondrePage({ requete, url, env, demander }: Contexte): Promise<Response> {
+async function repondrePage(contexte: Contexte): Promise<Response> {
+  const { requete, url, env, demander } = contexte
   if (!estLecture(requete)) return secours.methodeRefusee()
 
   const apercu = url.searchParams.get('apercu') === '1'
@@ -93,6 +101,9 @@ async function repondrePage({ requete, url, env, demander }: Contexte): Promise<
     apercu ? demandeApercu(requete) : demandeAnonyme(url.origin + url.pathname, url.host),
   )
 
+  if (reponse.status === 404 || url.pathname === INTROUVABLE) {
+    return repondreIntrouvable(contexte, reponse, enCache)
+  }
   if (reponse.status !== 200) {
     return repondreAutreStatut(reponse, { enCache, indexable })
   }
@@ -118,7 +129,30 @@ async function repondrePage({ requete, url, env, demander }: Contexte): Promise<
   return habiller(new Response(corps, { headers: entetes }), habillage)
 }
 
-/** Page introuvable, redirection ou erreur signalée par Next.js. */
+/**
+ * Next.js laisse à son JavaScript, que nous retirons, le soin d'afficher une page introuvable. On
+ * demande donc une vraie page du site, et on la renvoie avec le statut 404.
+ */
+async function repondreIntrouvable(
+  { url, demander }: Contexte,
+  recue: Response,
+  enCache: boolean,
+): Promise<Response> {
+  let page = recue
+  if (url.pathname !== INTROUVABLE) {
+    // Lue jusqu'au bout : l'abandonner en route ferait échouer Next.js, qui écrit encore.
+    await recue.arrayBuffer()
+    page = await demander(demandeAnonyme(url.origin + INTROUVABLE, url.host))
+  }
+  if (page.status !== 200) return secours.introuvable()
+  const { html, empreintesDesStyles } = await sansMoteurNext(page)
+  return habiller(new Response(html, { status: 404, headers: page.headers }), {
+    csp: cspPage(empreintesDesStyles),
+    cachePublic: enCache ? REPONSES_COURTES : undefined,
+  })
+}
+
+/** Redirection ou erreur signalée par Next.js. */
 async function repondreAutreStatut(
   reponse: Response,
   { enCache, indexable }: { enCache: boolean; indexable: boolean },
@@ -154,7 +188,7 @@ async function repondreAdmin({ requete, url, env, demander }: Contexte): Promise
 async function repondreAction({ requete, url, env, demander }: Contexte): Promise<Response> {
   if (vientDAilleurs(requete, url)) return secours.autreSiteRefuse()
 
-  const limite = url.pathname === '/actions/reserver' ? env.LIMITE_ENVOIS : env.LIMITE_LECTURES
+  const limite = ENVOIS.includes(url.pathname) ? env.LIMITE_ENVOIS : env.LIMITE_LECTURES
   const { success } = await limite.limit({
     key: requete.headers.get('CF-Connecting-IP') ?? 'inconnu',
   })
@@ -175,13 +209,22 @@ async function repondreImage({ requete, url, demander }: Contexte): Promise<Resp
   const habillee = habiller(reponse, {
     csp: CSP_FERMEE,
     indexable: true,
-    cacheNavigateur:
-      reponse.status === 200 ? (reponse.headers.get('Cache-Control') ?? undefined) : undefined,
+    cacheNavigateur: siReussie(reponse),
   })
   // Google Images et les réseaux sociaux affichent nos photos depuis leur propre site.
   habillee.headers.set('Cross-Origin-Resource-Policy', 'cross-origin')
   return habillee
 }
+
+async function repondreVideo({ requete, url, env }: Contexte): Promise<Response> {
+  if (!estLecture(requete)) return secours.methodeRefusee()
+  const reponse = await servirVideo(requete, url, env.R2)
+  return habiller(reponse, { csp: CSP_FERMEE, cacheNavigateur: siReussie(reponse) })
+}
+
+/** Une erreur n'est gardée nulle part : le fichier peut arriver juste après. */
+const siReussie = ({ status, headers }: Response) =>
+  status === 200 ? (headers.get('Cache-Control') ?? undefined) : undefined
 
 /**
  * La réponse sera gardée pour tous les visiteurs : le moteur ne reçoit donc que l'adresse. Ni cookie,

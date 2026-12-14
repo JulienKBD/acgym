@@ -10,11 +10,11 @@
 
 ## Décisions
 
-- **Vidéo :** un MP4 de 30 Mo au plus, hébergé ici, lecteur natif avec `preload="none"` et affiche obligatoire. Rien ne se charge avant le clic, aucun service tiers.
+- **Vidéo :** un MP4 de 25 Mo au plus, hébergé ici, lecteur natif avec `preload="none"` et affiche obligatoire. Rien ne se charge avant le clic, aucun service tiers.
 - **Contact :** prénom, email ou téléphone, message. Rangé dans une collection `messages`, email au club, effacé au bout d'un an. Mêmes protections que l'essai.
 - **Mentions légales :** des champs (raison sociale, SIRET, directeur de publication…). Ce qui manque n'est pas inventé : la ligne est absente et l'admin dit qu'elle est obligatoire.
 - **Menu :** Planning et Conseils n'y apparaissent que s'ils ont du contenu.
-- **404 :** `(site)/[...reste]` appelle `notFound()`, pour garder l'en-tête et le pied de page.
+- **404 :** la porte renvoie la page `/introuvable` avec le statut 404 (Next.js compte sur son JavaScript, que nous retirons).
 
 ## Tâches
 

@@ -39,10 +39,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function Gabarit({ children }: { children: ReactNode }) {
   const site = await contenuDuSite()
-  const [club, fermetures, promo] = await Promise.all([
+  const [club, fermetures, promo, pages] = await Promise.all([
     site.club(),
     site.fermetures(),
     site.promo(),
+    site.pagesDuMenu(),
   ])
   const ouverture = preparerOuverture(club.horaires ?? [], fermetures)
 
@@ -54,9 +55,9 @@ export default async function Gabarit({ children }: { children: ReactNode }) {
         </a>
         <NoteApercu apercu={site.apercu} />
         <Promo promo={promoDuJour(promo, jourReunion(new Date()))} />
-        <EnTete />
+        <EnTete pages={pages} />
         <main id="contenu">{children}</main>
-        <PiedDePage club={club} />
+        <PiedDePage club={club} pages={pages} />
         <BarreMobile club={club} />
         <script type="module" src={manifeste.site} defer />
       </body>

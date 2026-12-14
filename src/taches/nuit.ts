@@ -1,7 +1,7 @@
 import type { Payload } from 'payload'
 import { cacheDuSite } from '../cache'
 import { jourDeSemaine, jourReunion } from '../lib/temps'
-import { effacerLesAnciennesDemandes } from './purge'
+import { effacerLesAnciennesDemandes, effacerLesAnciensMessages } from './purge'
 import { sauvegarder } from './sauvegarde'
 
 type Liaisons = { D1: D1Database; SAUVEGARDES: R2Bucket }
@@ -16,7 +16,8 @@ export async function travaillerLaNuit(
   const taches: [string, () => Promise<unknown>][] = [
     // Une promo commence, une fermeture se termine : les pages changent avec la date.
     ['Rafraîchissement', cacheDuSite.perimerPages],
-    ['Données personnelles', () => effacerLesAnciennesDemandes(payload, maintenant)],
+    ['Anciennes réservations', () => effacerLesAnciennesDemandes(payload, maintenant)],
+    ['Anciens messages', () => effacerLesAnciensMessages(payload, maintenant)],
   ]
   if (jourDeSemaine(jour) === 'lundi') {
     taches.push(['Sauvegarde', () => sauvegarder(D1, SAUVEGARDES, jour)])

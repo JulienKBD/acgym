@@ -79,6 +79,9 @@ export function afficherDate(jour: string): string {
   return `${quantieme === 1 ? '1er' : quantieme} ${MOIS[mois! - 1]}`
 }
 
+/** « 2026-12-25 » → « 25 décembre 2026 ». */
+export const afficherDateComplete = (jour: string) => `${afficherDate(jour)} ${jour.slice(0, 4)}`
+
 /** Payload range une date sans heure à midi UTC : « 2026-12-13 » → « 2026-12-13T12:00:00.000Z ». */
 export const dateDuJour = (jour: string) => `${jour}T12:00:00.000Z`
 

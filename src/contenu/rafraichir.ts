@@ -2,7 +2,7 @@ import type { Plugin } from 'payload'
 import { cacheDuSite } from '../cache'
 
 /** Ce que le visiteur ne voit jamais. Tout le reste, même ajouté plus tard, rafraîchit le site. */
-const SANS_EFFET = ['demandes-essai', 'utilisateurs', 'mesures']
+const SANS_EFFET = ['demandes-essai', 'messages', 'utilisateurs', 'mesures']
 
 const perimer = async () => {
   await cacheDuSite.perimerPages()

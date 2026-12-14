@@ -117,10 +117,10 @@ export const CreneauxEssai: GlobalConfig = {
     },
     {
       name: 'emailNotification',
-      label: 'Prévenir cette adresse à chaque réservation',
+      label: 'Prévenir cette adresse à chaque réservation et à chaque message',
       type: 'email',
       admin: {
-        description: 'Jamais affichée sur le site. Vide : les réservations restent visibles ici.',
+        description: 'Jamais affichée sur le site. Vide : tout reste visible dans cet admin.',
       },
     },
   ],

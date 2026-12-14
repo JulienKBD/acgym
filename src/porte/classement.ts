@@ -3,9 +3,10 @@
  * - `admin` : le back-office et son API, derrière Cloudflare Access ;
  * - `action` : les formulaires des visiteurs ;
  * - `image` : les photos redimensionnées ;
+ * - `video` : les vidéos, par morceaux ;
  * - `interdit` : tâches internes, adresses techniques, adresses déguisées.
  */
-export type Genre = 'page' | 'admin' | 'action' | 'image' | 'interdit'
+export type Genre = 'page' | 'admin' | 'action' | 'image' | 'video' | 'interdit'
 
 /**
  * Écritures détournées d'une adresse : « //admin », « \admin », « %61dmin ». Next.js pourrait les
@@ -22,6 +23,7 @@ const PREFIXES: [string, Genre][] = [
   ['/api', 'admin'],
   ['/actions', 'action'],
   ['/images', 'image'],
+  ['/videos', 'video'],
 ]
 
 export function classer({ pathname }: URL): Genre {

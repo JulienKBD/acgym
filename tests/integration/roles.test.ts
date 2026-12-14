@@ -1,7 +1,7 @@
 import type { CollectionSlug, GlobalSlug, Payload } from 'payload'
 import { beforeAll, describe, expect, test } from 'vitest'
 import type { Role } from '@/contenu/acces'
-import { creerEquipe, demarrerPayload, MOT_DE_PASSE, photo, type Membre } from './aides'
+import { creerEquipe, demarrerPayload, MOT_DE_PASSE, photo, video, type Membre } from './aides'
 
 /**
  * Qui a le droit de quoi (cahier des charges, sections 6 et 7) :
@@ -23,6 +23,9 @@ const CONTENUS = {
   categories: ['L', 'LCMS', 'LCMS', 'LCMS'],
   medias: ['L', 'LCM', 'LCMS', 'LCMS'],
   'demandes-essai': ['-', 'LCM', 'LCMS', 'LCMS'],
+  // Arrivent par le formulaire de contact seulement.
+  messages: ['-', 'LM', 'LMS', 'LMS'],
+  videos: ['L', 'L', 'LCMS', 'LCMS'],
   // Remplies par le site seulement.
   mesures: ['-', 'L', 'L', 'L'],
   // Les comptes des autres. Ce que chacun peut faire du sien est dans utilisateurs.test.ts.
@@ -35,6 +38,7 @@ const REGLAGES = {
   accueil: ['P', 'L', 'LM', 'LM'],
   'la-salle': ['P', 'L', 'LM', 'LM'],
   seo: ['L', 'L', 'LM', 'LM'],
+  'pages-legales': ['L', 'L', 'LM', 'LM'],
   // Contient l'adresse qui reçoit les réservations.
   'creneaux-essai': ['-', 'L', 'LM', 'LM'],
 } satisfies Record<GlobalSlug, string[]>
@@ -76,6 +80,8 @@ const exemple = (contenu: Contenu): Record<string, unknown> => {
     categories: { nom },
     medias: { alt: nom, cadrage: 'centre' },
     'demandes-essai': { prenom: nom, telephone: '0692123456', creneau: midi, statut: 'reserve' },
+    messages: { prenom: nom, reponse: '0692 12 34 56', message: nom },
+    videos: { titre: nom },
     mesures: { jour: nom, evenement: 'cta_click', emplacement: '', nombre: 1 },
     utilisateurs: { email: `essai${numero}@exemple.re`, password: MOT_DE_PASSE, role: 'accueil' },
   }[contenu]
@@ -87,7 +93,7 @@ const aDesBrouillons = (contenu: Contenu) =>
 /** Crée un contenu. Sans `droits`, l'opération est toujours permise : elle prépare le test. */
 async function creer(contenu: Contenu, statut: 'published' | 'draft', droits: object = {}) {
   const data = { ...exemple(contenu), ...(aDesBrouillons(contenu) && { _status: statut }) }
-  const file = contenu === 'medias' ? photo('petite.png') : undefined
+  const file = { medias: photo('petite.png'), videos: video() }[contenu as string]
   const { id } = await payload.create({
     collection: contenu,
     data,
@@ -163,6 +169,7 @@ describe('réglages', () => {
     accueil: { titre: 'Titre' },
     'la-salle': { presentation: 'Texte' },
     seo: { titre: 'Titre', description: 'Texte' },
+    'pages-legales': { raisonSociale: 'Société' },
     'creneaux-essai': { intervalle: 30, duree: 90, places: 1, delaiMinimum: 4, joursMax: 30 },
   }
 

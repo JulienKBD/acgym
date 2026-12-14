@@ -13,9 +13,11 @@ import { DemandesEssai } from './collections/DemandesEssai'
 import { Faq } from './collections/Faq'
 import { Formules } from './collections/Formules'
 import { creerMedias } from './collections/Medias'
+import { Messages } from './collections/Messages'
 import { Mesures } from './collections/Mesures'
 import { Cours, Fermetures, TypesCours } from './collections/Planning'
 import { Utilisateurs } from './collections/Utilisateurs'
+import { Videos } from './collections/Videos'
 import { IDENTITE, LIBELLES, simplifierLesEcrans } from './ecrans/presentation'
 import { editeur } from './editeur'
 import { journalJson } from './journal'
@@ -25,6 +27,7 @@ import { BandeauPromo } from './reglages/BandeauPromo'
 import { CreneauxEssai } from './reglages/CreneauxEssai'
 import { InfosClub } from './reglages/InfosClub'
 import { LaSalle } from './reglages/LaSalle'
+import { PagesLegales } from './reglages/PagesLegales'
 import { Seo } from './reglages/Seo'
 
 const src = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -49,6 +52,7 @@ export const construireConfig = ({ D1, R2 }: Liaisons) =>
     // Le menu de l'admin suit cet ordre, du plus quotidien au plus rare.
     collections: [
       DemandesEssai,
+      Messages,
       Cours,
       TypesCours,
       Fermetures,
@@ -59,10 +63,11 @@ export const construireConfig = ({ D1, R2 }: Liaisons) =>
       Articles,
       Categories,
       creerMedias(R2),
+      Videos,
       Utilisateurs,
       Mesures,
     ],
-    globals: [CreneauxEssai, BandeauPromo, Accueil, LaSalle, InfosClub, Seo],
+    globals: [CreneauxEssai, BandeauPromo, Accueil, LaSalle, InfosClub, Seo, PagesLegales],
     editor: editeur,
     email: courriels,
     graphQL: { disable: true },
@@ -78,7 +83,7 @@ export const construireConfig = ({ D1, R2 }: Liaisons) =>
     }),
     typescript: { outputFile: path.join(src, 'payload-types.ts') },
     plugins: [
-      r2Storage({ bucket: R2, collections: { medias: true } }),
+      r2Storage({ bucket: R2, collections: { medias: true, videos: true } }),
       rafraichirLeSite,
       simplifierLesEcrans,
     ],

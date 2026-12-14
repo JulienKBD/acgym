@@ -45,10 +45,11 @@ export default {
       return new Response(html('<h1>Erreur</h1>', requete), { status: 500, headers: enTetesDeNext })
     }
     if (pathname === '/inconnue') {
-      return new Response(html('<h1>Introuvable</h1>', requete), {
-        status: 404,
-        headers: enTetesDeNext,
-      })
+      // Next.js laisse à son JavaScript le soin d'afficher le contenu.
+      return new Response(html('', requete), { status: 404, headers: enTetesDeNext })
+    }
+    if (pathname === '/introuvable') {
+      return new Response(html('<h1>Pas de page ici</h1>', requete), { headers: enTetesDeNext })
     }
     if (pathname === '/ancienne') {
       return new Response(null, { status: 308, headers: { Location: '/formules' } })

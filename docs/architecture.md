@@ -104,6 +104,14 @@ D1 n'a pas de transaction interactive : deux personnes peuvent lire « libre » 
 
 Le déclencheur appelle `/interne/nuit` directement dans le moteur, sans repasser par la porte d'entrée, qui refuse `/interne` à tout le monde. Chaque tâche (`src/taches/`) est indépendante : l'échec de l'une n'arrête pas les autres, et marque l'exécution en rouge dans Cloudflare.
 
+### 14. Une page introuvable est une vraie page, renvoyée avec le statut 404
+
+Après `notFound()`, Next.js n'envoie qu'une page vide, que son JavaScript remplit. Comme nous le retirons, la porte demande `/introuvable` et renvoie ce contenu avec le statut 404. Une page du site peut donc appeler `notFound()` normalement ; un fichier `not-found.tsx`, lui, ne servirait à rien.
+
+### 15. Les vidéos sont servies par la porte, par morceaux
+
+`/videos/<version>/<fichier>.mp4` lit directement R2, sans passer par Next.js : Safari ne lit pas une vidéo dont il ne peut pas demander un morceau. Rien ne se charge avant le clic. La limite de 25 Mo vient de la mémoire du Worker, qui reçoit le fichier en entier à l'envoi.
+
 ## Où trouver quoi
 
 | Dossier              | Contenu                                                                                          |
@@ -114,6 +122,8 @@ Le déclencheur appelle `/interne/nuit` directement dans le moteur, sans repasse
 | `src/app/(site)/`    | Pages publiques                                                                                  |
 | `src/site/`          | Ce dont elles sont faites : lecture du contenu, sections, composants, styles                     |
 | `src/essai/`         | Réservation : saisie, créneaux, emails, agenda                                                   |
+| `src/formulaires/`   | Commun à tous les formulaires : règles, anti-robots, envoi, emails                               |
+| `src/contact/`       | Le formulaire de contact                                                                         |
 | `src/mesures/`       | Compteurs sans cookie, affichés sur le tableau de bord                                           |
 | `src/taches/`        | Travaux de nuit : purge, sauvegarde                                                              |
 | `src/lib/`           | Calculs sans base ni écran : prix, heures, téléphones, promo                                     |

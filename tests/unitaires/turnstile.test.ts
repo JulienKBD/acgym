@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { verifierTurnstile } from '@/essai/turnstile'
+import { verifierTurnstile } from '@/formulaires/turnstile'
 
 const EN_LIGNE = 'https://acgym.re/actions/reserver'
 let cloudflare: ReturnType<typeof vi.fn>
