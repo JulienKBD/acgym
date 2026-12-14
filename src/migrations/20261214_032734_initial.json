@@ -3383,6 +3383,92 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
+    "mesures": {
+      "name": "mesures",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "jour": {
+          "name": "jour",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "evenement": {
+          "name": "evenement",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "emplacement": {
+          "name": "emplacement",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "nombre": {
+          "name": "nombre",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        }
+      },
+      "indexes": {
+        "mesures_updated_at_idx": {
+          "name": "mesures_updated_at_idx",
+          "columns": [
+            "updated_at"
+          ],
+          "isUnique": false
+        },
+        "mesures_created_at_idx": {
+          "name": "mesures_created_at_idx",
+          "columns": [
+            "created_at"
+          ],
+          "isUnique": false
+        },
+        "jour_evenement_emplacement_idx": {
+          "name": "jour_evenement_emplacement_idx",
+          "columns": [
+            "jour",
+            "evenement",
+            "emplacement"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
     "payload_kv": {
       "name": "payload_kv",
       "columns": {
@@ -3598,6 +3684,13 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
+        },
+        "mesures_id": {
+          "name": "mesures_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         }
       },
       "indexes": {
@@ -3703,6 +3796,13 @@
           "name": "payload_locked_documents_rels_utilisateurs_id_idx",
           "columns": [
             "utilisateurs_id"
+          ],
+          "isUnique": false
+        },
+        "payload_locked_documents_rels_mesures_id_idx": {
+          "name": "payload_locked_documents_rels_mesures_id_idx",
+          "columns": [
+            "mesures_id"
           ],
           "isUnique": false
         }
@@ -3870,6 +3970,19 @@
           "tableTo": "utilisateurs",
           "columnsFrom": [
             "utilisateurs_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_locked_documents_rels_mesures_fk": {
+          "name": "payload_locked_documents_rels_mesures_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "mesures",
+          "columnsFrom": [
+            "mesures_id"
           ],
           "columnsTo": [
             "id"
@@ -7261,6 +7374,6 @@
   "internal": {
     "indexes": {}
   },
-  "id": "32daf05d-61dd-490d-8948-da314b46feaf",
+  "id": "2d60572a-7937-4e29-b754-c3e82351e13d",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

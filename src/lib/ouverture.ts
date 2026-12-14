@@ -1,6 +1,7 @@
 import {
   afficherDate,
   afficherHeure,
+  ajouterJours,
   jourDeSemaine,
   jourReunion,
   JOURS,
@@ -114,9 +115,6 @@ function nommer(jours: Jour[]): string {
 }
 
 const enHeure = (mins: number) => afficherHeure(minutesEnHeure(mins))
-
-const ajouterJours = (jour: string, nombre: number) =>
-  new Date(Date.parse(jour) + nombre * JOURNEE * 60_000).toISOString().slice(0, 10)
 
 const fermetureDu = ({ fermetures }: Ouverture, jour: string) =>
   fermetures.find(({ debut, fin }) => debut <= jour && jour <= fin)

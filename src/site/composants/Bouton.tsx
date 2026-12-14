@@ -1,18 +1,5 @@
 import type { ReactNode } from 'react'
-
-/** Où se trouve le bouton sur la page : compté par les statistiques du club. */
-export type Emplacement =
-  | 'en-tete'
-  | 'haut-de-page'
-  | 'objectifs'
-  | 'zones'
-  | 'etapes'
-  | 'avis'
-  | 'formules'
-  | 'equipe'
-  | 'questions'
-  | 'bas-de-page'
-  | 'barre-mobile'
+import type { Emplacement } from '../../mesures/evenements'
 
 type Props = {
   href: string

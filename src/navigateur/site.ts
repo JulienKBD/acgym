@@ -1,6 +1,8 @@
 /** Chargé sur toutes les pages. Sans lui, le site marche : il n'ajoute que l'heure qu'il est. */
 import { direEtat, etat, heuresAllumees, type Ouverture } from '../lib/ouverture'
+import { mesurer } from '../lib/mesurer'
 import { afficherMoment, jourReunion } from '../lib/temps'
+import type { Emplacement } from '../mesures/evenements'
 
 const tous = <Element extends HTMLElement>(selecteur: string) =>
   document.querySelectorAll<Element>(selecteur)
@@ -58,3 +60,12 @@ if (menu) {
     if (menu.open && !menu.contains(target as Node)) menu.open = false
   })
 }
+
+/** Essai, appel, itinéraire : un compteur par jour, rien sur la personne. */
+const CLICS = { essai: 'cta_click', appel: 'tel_click', itineraire: 'directions_click' } as const
+addEventListener('click', ({ target }) => {
+  const lien = (target as Element).closest<HTMLElement>('[data-clic]')
+  if (!lien) return
+  const { clic, emplacement } = lien.dataset
+  mesurer(CLICS[clic as keyof typeof CLICS], emplacement as Emplacement | undefined)
+})

@@ -4,3 +4,42 @@
     order: 1;
   }
 }
+
+.tableau-de-bord {
+  display: grid;
+  gap: 2rem;
+  margin-bottom: 2.5rem;
+
+  h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.25rem;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--theme-elevation-100);
+  }
+
+  &__cadre {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: 0.5rem 1rem 0.5rem 0;
+    border-bottom: 1px solid var(--theme-elevation-100);
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+  }
+}

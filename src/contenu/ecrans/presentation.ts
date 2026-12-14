@@ -55,6 +55,7 @@ export const LIBELLES = {
 /** Le logo du club à la place de celui de Payload. */
 export const IDENTITE = {
   components: {
+    beforeDashboard: ['/contenu/ecrans/TableauDeBord#TableauDeBord'],
     graphics: {
       Logo: '/contenu/ecrans/Logo#Logo',
       Icon: '/contenu/ecrans/Logo#Icone',

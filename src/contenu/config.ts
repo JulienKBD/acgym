@@ -13,6 +13,7 @@ import { DemandesEssai } from './collections/DemandesEssai'
 import { Faq } from './collections/Faq'
 import { Formules } from './collections/Formules'
 import { creerMedias } from './collections/Medias'
+import { Mesures } from './collections/Mesures'
 import { Cours, Fermetures, TypesCours } from './collections/Planning'
 import { Utilisateurs } from './collections/Utilisateurs'
 import { IDENTITE, LIBELLES, simplifierLesEcrans } from './ecrans/presentation'
@@ -59,6 +60,7 @@ export const construireConfig = ({ D1, R2 }: Liaisons) =>
       Categories,
       creerMedias(R2),
       Utilisateurs,
+      Mesures,
     ],
     globals: [CreneauxEssai, BandeauPromo, Accueil, LaSalle, InfosClub, Seo],
     editor: editeur,

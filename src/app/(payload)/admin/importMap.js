@@ -17,6 +17,7 @@ import { ParagraphFeatureClient as ParagraphFeatureClient_e70f5e05f09f93e00b997e
 import { FixedToolbarFeatureClient as FixedToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { Icone as Icone_39ad4ef764a0959c9524325a494877fb } from '../../../contenu/ecrans/Logo'
 import { Logo as Logo_39ad4ef764a0959c9524325a494877fb } from '../../../contenu/ecrans/Logo'
+import { TableauDeBord as TableauDeBord_da018d5482cb0c79b562ceece20086d6 } from '../../../contenu/ecrans/TableauDeBord'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { R2ClientUploadHandler as R2ClientUploadHandler_85cc02ed84006fcc91d3aff39dda669d } from '@payloadcms/storage-r2/client'
 
@@ -41,6 +42,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#FixedToolbarFeatureClient": FixedToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/contenu/ecrans/Logo#Icone": Icone_39ad4ef764a0959c9524325a494877fb,
   "/contenu/ecrans/Logo#Logo": Logo_39ad4ef764a0959c9524325a494877fb,
+  "/contenu/ecrans/TableauDeBord#TableauDeBord": TableauDeBord_da018d5482cb0c79b562ceece20086d6,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-r2/client#R2ClientUploadHandler": R2ClientUploadHandler_85cc02ed84006fcc91d3aff39dda669d
 }

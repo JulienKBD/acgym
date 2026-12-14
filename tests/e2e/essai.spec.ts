@@ -78,6 +78,13 @@ test('du bouton de l’accueil à la confirmation : le club est prévenu, le cr�
   await page.goto('/admin/collections/demandes-essai')
   const affiche = telephone.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)$/, '$1 $2 $3 $4')
   await expect(page.getByRole('row').filter({ hasText: affiche })).toContainText(prenom)
+
+  // Le tableau de bord montre la séance à venir et compte le chemin parcouru.
+  await page.goto('/admin')
+  await expect(page.getByRole('region', { name: 'Prochains essais' })).toContainText(affiche)
+  const semaine = page.getByRole('table').getByRole('row').nth(1)
+  for (const colonne of [0, 1, 2])
+    await expect(semaine.getByRole('cell').nth(colonne)).not.toHaveText('0')
 })
 
 test('les erreurs sont expliquées sous chaque champ, sans rien effacer', async ({ page }) => {

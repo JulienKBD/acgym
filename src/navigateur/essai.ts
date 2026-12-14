@@ -3,6 +3,7 @@ import type { Refus } from '../essai/formulaire'
 import { CLE_DU_CRENEAU } from '../essai/memoire'
 import { lireSaisie, type Champ, type Erreurs } from '../essai/saisie'
 import type { JourLibre } from '../lib/creneaux'
+import { mesurer } from '../lib/mesurer'
 import { afficherHeure, direLeJour } from '../lib/temps'
 
 type Turnstile = {
@@ -159,6 +160,7 @@ function chargerTurnstile() {
   script.onerror = () => donnerLeJeton?.()
   document.head.appendChild(script)
 }
+formulaire.addEventListener('focusin', () => mesurer('trial_form_start'), { once: true })
 if (cle) formulaire.addEventListener('focusin', chargerTurnstile, { once: true })
 
 /** Un jeton ne sert qu'une fois. */

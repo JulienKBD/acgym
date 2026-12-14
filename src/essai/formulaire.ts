@@ -1,4 +1,5 @@
 import type { Payload } from 'payload'
+import { compter } from '../mesures/mesures'
 import { prevenir } from './courriels'
 import { reserver } from './reserver'
 import { lireSaisie, type Erreurs } from './saisie'
@@ -25,7 +26,14 @@ export async function traiterReservation(payload: Payload, requete: Request): Pr
   const resultat = await reserver(payload, lue.saisie, new Date())
   if (!resultat.ok) return refuser(409, { raison: resultat.raison })
 
-  await prevenir(payload, resultat.reservation)
+  await Promise.all([
+    prevenir(payload, resultat.reservation),
+    compter(payload, 'trial_form_submit', '').catch((erreur) =>
+      console.error(
+        JSON.stringify({ level: 'error', msg: `Essai non compté : ${String(erreur)}` }),
+      ),
+    ),
+  ])
   return Response.json({ creneau: lue.saisie.creneau }, { status: 201 })
 }
 

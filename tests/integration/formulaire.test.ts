@@ -2,10 +2,13 @@ import type { Payload } from 'payload'
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest'
 import { traiterReservation } from '@/essai/formulaire'
 import { creneauxDuClub } from '@/essai/reserver'
+import * as mesures from '@/mesures/mesures'
 import { demarrerPayload } from './aides'
 
 let payload: Payload
 let creneau: string
+
+vi.mock('@/mesures/mesures', { spy: true })
 
 beforeAll(async () => {
   payload = await demarrerPayload()
@@ -82,4 +85,12 @@ test('les champs réservés à l’équipe ne se remplissent pas depuis le site'
   const { docs } = await payload.find({ collection: 'demandes-essai' })
   expect(docs[0]).toMatchObject({ statut: 'reserve' })
   expect(docs[0]!.notes ?? null).toBeNull()
+})
+
+test('un compteur en panne ne fait pas échouer la réservation', async () => {
+  const journal = vi.spyOn(console, 'error').mockImplementation(() => {})
+  const panne = vi.spyOn(mesures, 'compter').mockRejectedValueOnce(new Error('panne'))
+  expect((await envoyer()).statut).toBe(201)
+  expect(panne).toHaveBeenCalledOnce()
+  journal.mockRestore()
 })

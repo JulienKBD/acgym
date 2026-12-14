@@ -23,6 +23,8 @@ const CONTENUS = {
   categories: ['L', 'LCMS', 'LCMS', 'LCMS'],
   medias: ['L', 'LCM', 'LCMS', 'LCMS'],
   'demandes-essai': ['-', 'LCM', 'LCMS', 'LCMS'],
+  // Remplies par le site seulement.
+  mesures: ['-', 'L', 'L', 'L'],
   // Les comptes des autres. Ce que chacun peut faire du sien est dans utilisateurs.test.ts.
   utilisateurs: ['-', '-', '-', 'LCMS'],
 } satisfies Partial<Record<CollectionSlug, string[]>>
@@ -74,6 +76,7 @@ const exemple = (contenu: Contenu): Record<string, unknown> => {
     categories: { nom },
     medias: { alt: nom, cadrage: 'centre' },
     'demandes-essai': { prenom: nom, telephone: '0692123456', creneau: midi, statut: 'reserve' },
+    mesures: { jour: nom, evenement: 'cta_click', emplacement: '', nombre: 1 },
     utilisateurs: { email: `essai${numero}@exemple.re`, password: MOT_DE_PASSE, role: 'accueil' },
   }[contenu]
 }

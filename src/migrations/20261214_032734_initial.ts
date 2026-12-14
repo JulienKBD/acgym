@@ -486,6 +486,19 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   await db.run(sql`CREATE INDEX \`utilisateurs_updated_at_idx\` ON \`utilisateurs\` (\`updated_at\`);`)
   await db.run(sql`CREATE INDEX \`utilisateurs_created_at_idx\` ON \`utilisateurs\` (\`created_at\`);`)
   await db.run(sql`CREATE UNIQUE INDEX \`utilisateurs_email_idx\` ON \`utilisateurs\` (\`email\`);`)
+  await db.run(sql`CREATE TABLE \`mesures\` (
+  	\`id\` integer PRIMARY KEY NOT NULL,
+  	\`jour\` text NOT NULL,
+  	\`evenement\` text NOT NULL,
+  	\`emplacement\` text DEFAULT '',
+  	\`nombre\` numeric NOT NULL,
+  	\`updated_at\` text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL,
+  	\`created_at\` text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL
+  );
+  `)
+  await db.run(sql`CREATE INDEX \`mesures_updated_at_idx\` ON \`mesures\` (\`updated_at\`);`)
+  await db.run(sql`CREATE INDEX \`mesures_created_at_idx\` ON \`mesures\` (\`created_at\`);`)
+  await db.run(sql`CREATE UNIQUE INDEX \`jour_evenement_emplacement_idx\` ON \`mesures\` (\`jour\`,\`evenement\`,\`emplacement\`);`)
   await db.run(sql`CREATE TABLE \`payload_kv\` (
   	\`id\` integer PRIMARY KEY NOT NULL,
   	\`key\` text NOT NULL,
@@ -520,6 +533,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	\`categories_id\` integer,
   	\`medias_id\` integer,
   	\`utilisateurs_id\` integer,
+  	\`mesures_id\` integer,
   	FOREIGN KEY (\`parent_id\`) REFERENCES \`payload_locked_documents\`(\`id\`) ON UPDATE no action ON DELETE cascade,
   	FOREIGN KEY (\`demandes_essai_id\`) REFERENCES \`demandes_essai\`(\`id\`) ON UPDATE no action ON DELETE cascade,
   	FOREIGN KEY (\`cours_id\`) REFERENCES \`cours\`(\`id\`) ON UPDATE no action ON DELETE cascade,
@@ -532,7 +546,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	FOREIGN KEY (\`articles_id\`) REFERENCES \`articles\`(\`id\`) ON UPDATE no action ON DELETE cascade,
   	FOREIGN KEY (\`categories_id\`) REFERENCES \`categories\`(\`id\`) ON UPDATE no action ON DELETE cascade,
   	FOREIGN KEY (\`medias_id\`) REFERENCES \`medias\`(\`id\`) ON UPDATE no action ON DELETE cascade,
-  	FOREIGN KEY (\`utilisateurs_id\`) REFERENCES \`utilisateurs\`(\`id\`) ON UPDATE no action ON DELETE cascade
+  	FOREIGN KEY (\`utilisateurs_id\`) REFERENCES \`utilisateurs\`(\`id\`) ON UPDATE no action ON DELETE cascade,
+  	FOREIGN KEY (\`mesures_id\`) REFERENCES \`mesures\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
   await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_order_idx\` ON \`payload_locked_documents_rels\` (\`order\`);`)
@@ -550,6 +565,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_categories_id_idx\` ON \`payload_locked_documents_rels\` (\`categories_id\`);`)
   await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_medias_id_idx\` ON \`payload_locked_documents_rels\` (\`medias_id\`);`)
   await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_utilisateurs_id_idx\` ON \`payload_locked_documents_rels\` (\`utilisateurs_id\`);`)
+  await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_mesures_id_idx\` ON \`payload_locked_documents_rels\` (\`mesures_id\`);`)
   await db.run(sql`CREATE TABLE \`payload_preferences\` (
   	\`id\` integer PRIMARY KEY NOT NULL,
   	\`key\` text,
@@ -1074,6 +1090,7 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   await db.run(sql`DROP TABLE \`medias\`;`)
   await db.run(sql`DROP TABLE \`utilisateurs_sessions\`;`)
   await db.run(sql`DROP TABLE \`utilisateurs\`;`)
+  await db.run(sql`DROP TABLE \`mesures\`;`)
   await db.run(sql`DROP TABLE \`payload_kv\`;`)
   await db.run(sql`DROP TABLE \`payload_locked_documents\`;`)
   await db.run(sql`DROP TABLE \`payload_locked_documents_rels\`;`)

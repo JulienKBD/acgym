@@ -90,3 +90,7 @@ export const instantReunion = (jour: string, heure: string) => new Date(`${jour}
 
 /** « 2026-12-15 » → « mardi 15 décembre ». */
 export const direLeJour = (jour: string) => `${jourDeSemaine(jour)} ${afficherDate(jour)}`
+
+/** « 2026-12-31 », 1 → « 2027-01-01 ». */
+export const ajouterJours = (jour: string, nombre: number) =>
+  new Date(Date.parse(jour) + nombre * 86_400_000).toISOString().slice(0, 10)

@@ -79,6 +79,7 @@ export interface Config {
     categories: Categorie;
     medias: Photo;
     utilisateurs: Utilisateur;
+    mesures: Mesure;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -98,6 +99,7 @@ export interface Config {
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     medias: MediasSelect<false> | MediasSelect<true>;
     utilisateurs: UtilisateursSelect<false> | UtilisateursSelect<true>;
+    mesures: MesuresSelect<false> | MesuresSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -452,6 +454,19 @@ export interface Utilisateur {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mesures".
+ */
+export interface Mesure {
+  id: number;
+  jour: string;
+  evenement: 'cta_click' | 'trial_form_start' | 'trial_form_submit' | 'tel_click' | 'directions_click';
+  emplacement?: string | null;
+  nombre: number;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -521,6 +536,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'utilisateurs';
         value: number | Utilisateur;
+      } | null)
+    | ({
+        relationTo: 'mesures';
+        value: number | Mesure;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -766,6 +785,18 @@ export interface UtilisateursSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mesures_select".
+ */
+export interface MesuresSelect<T extends boolean = true> {
+  jour?: T;
+  evenement?: T;
+  emplacement?: T;
+  nombre?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
