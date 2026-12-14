@@ -1,4 +1,5 @@
 import { verifierAcces } from './acces'
+import { nouvelleAdresse } from './anciennes-adresses'
 import { classer } from './classement'
 import { CSP_FERMEE, cspAdmin, cspPage, EN_TETE_APERCU, habiller } from './entetes'
 import { etiquette, sansMoteurNext } from './nettoyage'
@@ -88,14 +89,12 @@ async function repondrePage(contexte: Contexte): Promise<Response> {
   const indexable = !apercu && url.origin === env.URL_SITE
   const enCache = !apercu && officiel
 
+  const nouvelle = nouvelleAdresse(url.pathname)
+  if (nouvelle) return rediriger(nouvelle, enCache)
+
   // Facebook ajoute « ?fbclid=… », différent à chaque clic. Sans ce renvoi vers l'adresse nue, chacun
   // de ces visiteurs attendrait un calcul complet de la page, alors qu'elle est déjà en cache.
-  if (url.search && !apercu) {
-    return habiller(new Response(null, { status: 301, headers: { Location: url.pathname } }), {
-      csp: CSP_FERMEE,
-      cachePublic: enCache ? REDIRECTIONS : undefined,
-    })
-  }
+  if (url.search && !apercu) return rediriger(url.pathname, enCache)
 
   const reponse = await demander(
     apercu ? demandeApercu(requete) : demandeAnonyme(url.origin + url.pathname, url.host),
@@ -128,6 +127,12 @@ async function repondrePage(contexte: Contexte): Promise<Response> {
   const corps = requete.method === 'HEAD' ? null : html
   return habiller(new Response(corps, { headers: entetes }), habillage)
 }
+
+const rediriger = (Location: string, enCache: boolean) =>
+  habiller(new Response(null, { status: 301, headers: { Location } }), {
+    csp: CSP_FERMEE,
+    cachePublic: enCache ? REDIRECTIONS : undefined,
+  })
 
 /**
  * Next.js laisse à son JavaScript, que nous retirons, le soin d'afficher une page introuvable. On

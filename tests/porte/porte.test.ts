@@ -146,6 +146,19 @@ describe('pages publiques', () => {
     expect(reponse.headers.get('Cache-Tag')).toBe('site')
   })
 
+  test.each([
+    ['/hello-world/', '/conseils'],
+    ['/category/uncategorized/', '/conseils'],
+    ['/author/cabinettaochyconsulting-fr/', '/'],
+    ['/feed/', '/conseils'],
+    ['/comments/feed/', '/conseils'],
+    ['/wp-sitemap.xml', '/sitemap.xml'],
+  ])('ancienne adresse du site WordPress : %s mène à %s', async (ancienne, nouvelle) => {
+    const reponse = await demander(SITE + ancienne)
+    expect(reponse.status).toBe(301)
+    expect(reponse.headers.get('Location')).toBe(nouvelle)
+  })
+
   test.each(['/inconnue', '/introuvable'])(
     '%s montre la page du site prévue pour ça, avec le bon statut',
     async (chemin) => {

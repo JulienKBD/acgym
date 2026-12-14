@@ -7,6 +7,7 @@ Site public et back-office d'AC GYM, salle de sport à L'Étang-Salé (La Réuni
 | [Cahier des charges](.claude/CLAUDE.md)               | Que doit faire le site, et pour qui ?                            |
 | [Architecture](docs/architecture.md)                  | Pourquoi est-il construit comme ça ? Que ne faut-il pas casser ? |
 | [Mise en ligne et exploitation](docs/exploitation.md) | Comment le déployer, le protéger, réparer une erreur ?           |
+| [Guide du club](docs/guide-du-club/guide.pdf)         | Comment l'équipe modifie-t-elle le site ? Une page à imprimer    |
 
 ## Démarrer
 
