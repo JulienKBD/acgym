@@ -332,6 +332,16 @@ describe('actions des visiteurs', () => {
     expect(recu.entetes).not.toHaveProperty('authorization')
   })
 
+  test('une réponse de données ne peut rien charger, ni envoyer', async () => {
+    const reponse = await demander(`${SITE}/actions/essai`)
+    expect(directives(reponse)).toMatchObject({
+      'default-src': "'none'",
+      'base-uri': "'none'",
+      'form-action': "'none'",
+      'frame-ancestors': "'none'",
+    })
+  })
+
   test('refusées quand elles viennent d’un autre site', async () => {
     const reponse = await demander(`${SITE}/actions/essai`, {
       method: 'POST',

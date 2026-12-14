@@ -3,3 +3,8 @@
 10049	IGNORE	Information : décrit ce que les caches peuvent garder. Nos durées sont voulues (docs/architecture.md, décision 2).
 90004	IGNORE	Faible : COEP ne sert qu'à SharedArrayBuffer, qu'aucune page n'utilise, et obligerait l'iframe de Turnstile à l'annoncer aussi.
 90005	IGNORE	Information : concerne les demandes envoyées par ZAP lui-même, pas nos réponses.
+# 10055 : l'éditeur de texte de l'admin crée des styles en ligne. Les pages publiques, elles, restent surveillées.
+10055	OUTOFSCOPE	https?://[^/]+/(admin|api)(/.*)?
+10094	IGNORE	Information : des suites de lettres dans les scripts de l'admin et dans un dessin. Aucun secret n'y figure.
+10109	IGNORE	Information : signale seulement que les pages utilisent du JavaScript.
+10202	IGNORE	Moyen, mais couvert autrement : la porte refuse tout envoi dont l'en-tête Origin vient d'un autre site (tests/porte/porte.test.ts), et ces formulaires n'utilisent aucune session.

@@ -26,6 +26,7 @@ test('les fichiers statiques portent les mêmes protections que le reste du site
     'X-Content-Type-Options',
     'Referrer-Policy',
     'Cross-Origin-Resource-Policy',
+    'Permissions-Policy',
   ]) {
     expect(statiques.get(nom), nom).toBe(site.get(nom))
   }

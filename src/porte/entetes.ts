@@ -86,7 +86,12 @@ export const cspAdmin = (nonce: string) =>
   })
 
 /** Données et images : rien à exécuter, rien à charger. */
-export const CSP_FERMEE = csp({ 'default-src': AUCUN, 'frame-ancestors': AUCUN })
+export const CSP_FERMEE = csp({
+  'default-src': AUCUN,
+  'base-uri': AUCUN,
+  'form-action': AUCUN,
+  'frame-ancestors': AUCUN,
+})
 
 /** Le cache de Cloudflare garde 2 heures une réponse sans consigne : on en donne toujours une. */
 export const JAMAIS_EN_CACHE = 'private, no-store'
