@@ -5,6 +5,7 @@ import {
   jourReunion,
   JOURS,
   minutes,
+  minutesEnHeure,
   minutesReunion,
 } from './temps'
 import type { Jour } from './temps'
@@ -112,10 +113,7 @@ function nommer(jours: Jour[]): string {
   return noms.charAt(0).toUpperCase() + noms.slice(1)
 }
 
-const enHeure = (mins: number) =>
-  afficherHeure(
-    [Math.floor(mins / 60) % 24, mins % 60].map((n) => String(n).padStart(2, '0')).join(':'),
-  )
+const enHeure = (mins: number) => afficherHeure(minutesEnHeure(mins))
 
 const ajouterJours = (jour: string, nombre: number) =>
   new Date(Date.parse(jour) + nombre * JOURNEE * 60_000).toISOString().slice(0, 10)

@@ -68,6 +68,18 @@ export const Utilisateurs: CollectionConfig = {
     tokenExpiration: 2 * 60 * 60,
     // La session reste dans un cookie que les scripts ne peuvent pas lire.
     removeTokenFromResponses: true,
+    forgotPassword: {
+      generateEmailSubject: () => 'Choisis un nouveau mot de passe',
+      // Sans adresse de site déclarée, Payload enverrait un lien sans nom de domaine. Le nom reçu est
+      // sûr : Cloudflare ne route que nos domaines.
+      generateEmailHTML: ({ req, token } = {}) => {
+        const lien = new URL(`/admin/reset/${token}`, req?.url)
+        lien.host = req?.headers.get('Host') ?? lien.host
+        return `<p>Quelqu’un, sans doute toi, a demandé un nouveau mot de passe pour le site d’AC GYM.</p>
+<p><a href="${lien.href}">Choisir mon mot de passe</a></p>
+<p>Ce lien marche pendant une heure. Si ce n’était pas toi, ne fais rien : ton mot de passe ne change pas.</p>`
+      },
+    },
     cookies: { sameSite: 'Lax', secure: process.env.NODE_ENV === 'production' },
   },
   access: {

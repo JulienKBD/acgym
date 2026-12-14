@@ -28,24 +28,31 @@
 ## Tâches
 
 ### 1. Calcul des créneaux
+
 `src/lib/creneaux.ts`, test `tests/unitaires/creneaux.test.ts`.
 Produit `creneauxLibres({ reglage, fermetures, reservations, maintenant }): { jour: string; heures: string[] }[]` et `estPlein(instant, reservations, duree, places)`.
 
 ### 2. Réserver
+
 `src/essai/{saisie,reserver,turnstile}.ts`, test `tests/integration/reserver.test.ts`.
 Produit `lireSaisie(brut)`, `reserver(payload, saisie, maintenant)` → `{ ok: true, id } | { ok: false, raison: 'pris' | 'deja' }`, `creneauxDuClub(payload, maintenant)`. La course se règle après coup : parmi les réservations qui se chevauchent, les plus anciennes gardent leur place.
 
 ### 3. Emails
+
 `src/courriel.ts` (adaptateur Payload vers l'API de Resend), `src/essai/courriels.ts`. Club : notification. Visiteur, s'il a laissé son adresse : confirmation. Débloque aussi « Mot de passe oublié ».
 
 ### 4. Routes et protection
+
 `src/app/actions/{creneaux,reserver,agenda/[fichier]}/route.ts`, limitation de débit dans la porte, clés Turnstile.
 
 ### 5. Pages `/essai` et `/essai/merci`
+
 `src/navigateur/essai.ts`, e2e `tests/e2e/essai.spec.ts`, Lighthouse sur `/essai`.
 
 ### 6. Statistiques et tableau de bord
+
 Collection `mesures` (jour, événement, emplacement, nombre), `/actions/mesurer`, encart du tableau de bord.
 
 ### 7. Tâches de nuit
+
 `src/taches/`, déclencheur `0 20 * * *` (minuit à La Réunion) : pages périmées, purge à 3 ans, sauvegarde hebdomadaire dans un stockage à part, 12 semaines gardées. Restauration essayée pour de vrai, documentée.

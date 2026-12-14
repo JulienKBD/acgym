@@ -1,14 +1,7 @@
 import type { CollectionConfig } from 'payload'
+import { OBJECTIFS } from '../../essai/objectifs'
 import { direction, equipe } from '../acces'
 import { champTelephone } from '../champs'
-
-export const OBJECTIFS = [
-  { value: 'perte-de-poids', label: 'Perdre du poids' },
-  { value: 'tonification', label: 'Me tonifier' },
-  { value: 'prise-de-muscle', label: 'Prendre du muscle' },
-  { value: 'competition', label: 'Préparer une compétition' },
-  { value: 'forme', label: 'Garder la forme' },
-] as const
 
 /** Données personnelles : jamais lisibles par un visiteur (cahier des charges, sections 6 et 7). */
 export const DemandesEssai: CollectionConfig = {

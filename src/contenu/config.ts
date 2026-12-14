@@ -4,6 +4,7 @@ import { sqliteD1Adapter } from '@payloadcms/db-d1-sqlite'
 import { r2Storage } from '@payloadcms/storage-r2'
 import { fr } from '@payloadcms/translations/languages/fr'
 import { buildConfig } from 'payload'
+import { courriels } from '../courriel'
 import type { Liaisons } from '../liaisons'
 import { Avis } from './collections/Avis'
 import { Coachs } from './collections/Coachs'
@@ -61,6 +62,7 @@ export const construireConfig = ({ D1, R2 }: Liaisons) =>
     ],
     globals: [CreneauxEssai, BandeauPromo, Accueil, LaSalle, InfosClub, Seo],
     editor: editeur,
+    email: courriels,
     graphQL: { disable: true },
     telemetry: false,
     logger: process.env.NODE_ENV === 'production' ? journalJson : undefined,

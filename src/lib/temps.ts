@@ -33,6 +33,10 @@ export function minutes(heure: string): number {
   return heures * 60 + mins
 }
 
+/** 1110 → « 18:30 ». */
+export const minutesEnHeure = (mins: number) =>
+  `${deuxChiffres(Math.floor(mins / 60) % 24)}:${deuxChiffres(mins % 60)}`
+
 /** « 18:30 » → « 18h30 », « 04:00 » → « 4h », « 00:00 » → « minuit ». */
 export function afficherHeure(heure: string): string {
   if (heure === '00:00') return 'minuit'
@@ -83,3 +87,6 @@ export const jourDeSemaine = (jour: string): Jour =>
 
 /** L'instant où il est cette heure-là au club. */
 export const instantReunion = (jour: string, heure: string) => new Date(`${jour}T${heure}:00+04:00`)
+
+/** « 2026-12-15 » → « mardi 15 décembre ». */
+export const direLeJour = (jour: string) => `${jourDeSemaine(jour)} ${afficherDate(jour)}`
