@@ -71,6 +71,10 @@ export async function ouvrirLecture(payload: Payload, entetes: Headers) {
       return complets(docs, 'question', 'reponse')
     },
 
+    /** Réglage privé (il contient l'adresse de notification) : seule cette liste en sort. */
+    aApporter: async (): Promise<string[]> =>
+      (await payload.findGlobal({ slug: 'creneaux-essai' })).aApporter ?? [],
+
     /** En cours et à venir. */
     fermetures: async (): Promise<Fermeture[]> => {
       const aujourdhui = dateDuJour(jourReunion(new Date()))

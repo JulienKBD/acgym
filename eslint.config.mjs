@@ -47,6 +47,11 @@ const reglages = [
     },
   },
   {
+    // Ces scripts tournent sans Next.js : changer de page, c'est changer d'adresse.
+    files: ['src/navigateur/**'],
+    rules: { '@next/next/no-location-assign-relative-destination': 'off' },
+  },
+  {
     // Lighthouse CI ne lit sa configuration qu'en CommonJS.
     files: ['lighthouserc.cjs'],
     rules: { '@typescript-eslint/no-require-imports': 'off' },

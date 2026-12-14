@@ -3,9 +3,16 @@
  * Lancé par Playwright (playwright.config.ts).
  */
 import { execFileSync, spawn } from 'node:child_process'
+import { createServer } from 'node:http'
 import { existsSync, readdirSync, rmSync, statSync } from 'node:fs'
 import path from 'node:path'
-import { ADRESSE, DOSSIER_DES_DONNEES, PORT } from './reglages.ts'
+import {
+  ADRESSE,
+  ADRESSE_DES_SERVICES,
+  DOSSIER_DES_DONNEES,
+  PORT,
+  PORT_DES_SERVICES,
+} from './reglages.ts'
 
 const SOURCES = ['src', 'public', 'next.config.ts', 'open-next.config.ts', 'pnpm-lock.yaml']
 const CONSTRUCTION = '.open-next/worker.js'
@@ -25,6 +32,27 @@ const env = { ...process.env, PAYLOAD_SECRET: 'secret-des-tests', WRANGLER_HIDE_
 rmSync(DOSSIER_DES_DONNEES, { recursive: true, force: true })
 execFileSync('node', ['--import=tsx', 'tests/e2e/preparer-base.ts'], { stdio: 'inherit', env })
 
+const boite = []
+createServer(async (requete, reponse) => {
+  let corps = ''
+  for await (const morceau of requete) corps += morceau
+  const repondre = (contenu) => reponse.end(JSON.stringify(contenu))
+  if (requete.url === '/boite') return repondre(boite)
+  if (requete.url === '/emails') return repondre({ id: boite.push(JSON.parse(corps)) })
+  return repondre({ success: JSON.parse(corps).response === 'humain' })
+}).listen(PORT_DES_SERVICES)
+
+const VARIABLES = {
+  // Sans adresse officielle, tout serait « caché à Google » et jamais mis en cache.
+  URL_SITE: ADRESSE,
+  RESEND_URL: ADRESSE_DES_SERVICES,
+  RESEND_API_KEY: 'cle-des-tests',
+  EMAIL_EXPEDITEUR: 'reservation@exemple.re',
+  TURNSTILE_URL: ADRESSE_DES_SERVICES,
+  TURNSTILE_CLE: '1x00000000000000000000AA',
+  TURNSTILE_SECRET: 'secret-des-tests',
+}
+
 const worker = spawn(
   'node',
   [
@@ -32,8 +60,7 @@ const worker = spawn(
     'dev',
     ...['--port', String(PORT)],
     ...['--persist-to', DOSSIER_DES_DONNEES],
-    // Sans adresse officielle, tout serait « caché à Google » et jamais mis en cache.
-    ...['--var', `URL_SITE:${ADRESSE}`],
+    ...Object.entries(VARIABLES).flatMap(([nom, valeur]) => ['--var', `${nom}:${valeur}`]),
   ],
   { stdio: 'inherit', env },
 )

@@ -4,7 +4,14 @@ import { Icone } from '../composants/Icones'
 import { Volt } from '../composants/Section'
 
 /** Le titre reste à gauche, les questions défilent à droite. */
-export const Questions = ({ questions }: { questions: Question[] }) => (
+export const Questions = ({
+  questions,
+  sansBouton,
+}: {
+  questions: Question[]
+  /** Sur la page d'essai, le bouton mènerait à la page où l'on est déjà. */
+  sansBouton?: boolean
+}) => (
   <section id="questions" aria-labelledby="titre-questions" className="py-14 md:py-20">
     <div className="contenu grid gap-x-16 gap-y-8 lg:grid-cols-[1fr_1.4fr]">
       <h2 id="titre-questions" className="text-grand">
@@ -25,7 +32,7 @@ export const Questions = ({ questions }: { questions: Question[] }) => (
             </details>
           ))}
         </div>
-        <BoutonEssai emplacement="questions" className="mt-10" />
+        {!sansBouton && <BoutonEssai emplacement="questions" className="mt-10" />}
       </div>
     </div>
   </section>

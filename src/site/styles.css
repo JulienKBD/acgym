@@ -185,6 +185,91 @@
     }
   }
 
+  .saisie {
+    width: 100%;
+    min-height: 3.5rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid #71717a;
+    border-radius: var(--radius-bouton);
+    background: var(--color-surface);
+
+    &::placeholder {
+      color: var(--color-discret);
+    }
+
+    &[aria-invalid='true'] {
+      border-color: #ff8a80;
+    }
+  }
+
+  .erreur {
+    color: #ff8a80;
+    font-weight: 500;
+  }
+
+  /* Les jours et les heures : de vrais boutons radio, sous un habit plus facile à toucher. */
+  .choix-en-grille {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.5rem;
+
+    @media (width >= 640px) {
+      grid-template-columns: repeat(8, 1fr);
+    }
+  }
+
+  .choix {
+    position: relative;
+
+    & input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    & span {
+      display: grid;
+      place-items: center;
+      min-height: 3.25rem;
+      padding: 0.375rem;
+      border: 1px solid #52525b;
+      border-radius: var(--radius-bouton);
+      font-weight: 600;
+      line-height: 1.25;
+      text-align: center;
+      white-space: pre-line;
+    }
+
+    & input:hover + span {
+      border-color: var(--color-clair);
+    }
+
+    & input:checked + span {
+      border-color: var(--color-clair);
+      background: var(--color-clair);
+      color: var(--color-nuit);
+    }
+
+    & input:focus-visible + span {
+      outline: 3px solid var(--color-volt);
+      outline-offset: 3px;
+    }
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .bouton:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+
+  .bouton[hidden] {
+    display: none;
+  }
+
   /* Un néon par heure, allumé quand le club est ouvert. En volt : maintenant. */
   .tubes {
     display: grid;

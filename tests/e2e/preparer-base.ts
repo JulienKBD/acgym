@@ -18,6 +18,11 @@ const payload = await getPayload({ config: construireConfig(cloudflare.env) })
 await payload.db.migrate({ migrations: migrations as unknown as Migration[] })
 await amorcer(payload)
 
+await payload.updateGlobal({
+  slug: 'creneaux-essai',
+  data: { emailNotification: 'essais@exemple.re' },
+})
+
 for (const data of Object.values(COMPTES)) {
   await payload.create({ collection: 'utilisateurs', data })
 }
