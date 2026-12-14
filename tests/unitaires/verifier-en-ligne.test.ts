@@ -11,7 +11,7 @@ afterEach(() => {
 const PROTECTIONS = {
   'Strict-Transport-Security': 'max-age=63072000; includeSubDomains; preload',
   'Content-Security-Policy':
-    "default-src 'none'; script-src 'self' https://challenges.cloudflare.com; frame-ancestors 'none'",
+    "default-src 'none'; script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com/beacon.min.js; frame-ancestors 'none'",
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'Permissions-Policy': 'camera=(), microphone=()',

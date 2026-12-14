@@ -6,7 +6,11 @@ export function CarteAvis({ avis }: { avis: Avis }) {
   const { prenom, note, texte, resultat, source, photo } = avis
   return (
     <figure className="flex h-full flex-col rounded-carte border border-trait bg-surface p-6 md:p-8">
-      <p className="flex gap-0.5" role="img" aria-label={`${note} étoiles sur 5`}>
+      <p
+        className="flex gap-0.5"
+        role="img"
+        aria-label={`${note} ${note > 1 ? 'étoiles' : 'étoile'} sur 5`}
+      >
         {Array.from({ length: 5 }, (_, rang) => (
           <Etoile key={rang} className={`size-5 ${rang < note ? '' : 'text-[#3f3f46]'}`} />
         ))}

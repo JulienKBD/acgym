@@ -13,6 +13,7 @@ const html = (corps: string, requete: Request) => {
 <script src="/_next/static/chunks/main-app-26.js" async=""${attribut}></script>
 <script type="application/ld+json">{"@type":"ExerciseGym"}</script>
 <script type="module" src="/js/essai.js"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js"></script>
 </head><body>${corps}
 <script src="/_next/static/chunks/webpack-97.js" id="_R_" async=""${attribut}></script>
 <script${attribut}>(self.__next_f=self.__next_f||[]).push([0])</script>

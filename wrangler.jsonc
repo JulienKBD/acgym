@@ -32,6 +32,8 @@
     "TURNSTILE_CLE": "",
     // Adresse d'envoi des emails, sur un domaine vérifié dans Resend.
     "EMAIL_EXPEDITEUR": "",
+    // Cloudflare Web Analytics, sans cookie. Vide : aucune visite n'est comptée.
+    "ANALYTICS_JETON": "",
   },
   "secrets": { "required": ["PAYLOAD_SECRET"] },
   // Cache placé devant le Worker : docs/architecture.md, décisions 1 et 2.
@@ -74,6 +76,7 @@
       "TURNSTILE_CLE": "1x00000000000000000000AA",
       "TURNSTILE_SECRET": "1x0000000000000000000000000000000AA",
       "EMAIL_EXPEDITEUR": "",
+      "ANALYTICS_JETON": "",
     },
   },
 }

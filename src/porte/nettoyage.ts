@@ -1,3 +1,5 @@
+import { AUDIENCE } from './entetes'
+
 const enBase64 = (octets: ArrayBuffer) => btoa(String.fromCharCode(...new Uint8Array(octets)))
 
 const sha256 = async (texte: string) =>
@@ -8,7 +10,9 @@ const scriptAutorise = (script: Element) => {
   const source = script.getAttribute('src')
   return source === null
     ? script.getAttribute('type') === 'application/ld+json'
-    : source.startsWith('/js/') || source.startsWith('https://challenges.cloudflare.com/')
+    : source === AUDIENCE ||
+        source.startsWith('/js/') ||
+        source.startsWith('https://challenges.cloudflare.com/')
 }
 
 export type PageNettoyee = { html: string; empreintesDesStyles: string[] }

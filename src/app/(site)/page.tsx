@@ -5,6 +5,7 @@ import { AvisDesMembres } from '../../site/sections/AvisDesMembres'
 import { Chiffres } from '../../site/sections/Chiffres'
 import { Equipe } from '../../site/sections/Equipe'
 import { Etapes } from '../../site/sections/Etapes'
+import { FicheDuClub } from '../../site/sections/FicheDuClub'
 import { Final } from '../../site/sections/Final'
 import { Haut } from '../../site/sections/Haut'
 import { Objectifs } from '../../site/sections/Objectifs'
@@ -41,6 +42,7 @@ export default async function Accueil() {
       {affichee('equipe', coachs) && <Equipe coachs={coachs} />}
       {affichee('faq', questions) && <Questions questions={questions} />}
       <Final club={club} />
+      <FicheDuClub />
     </>
   )
 }

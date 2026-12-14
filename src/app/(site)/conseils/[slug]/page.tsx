@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, ResolvingMetadata } from 'next'
 import { notFound } from 'next/navigation'
 import { cache } from 'react'
 import { preparerOuverture } from '../../../../lib/ouverture'
@@ -10,6 +10,7 @@ import { estAffichable, Photo } from '../../../../site/composants/Photo'
 import { Section, Volt } from '../../../../site/composants/Section'
 import { TexteArticle } from '../../../../site/composants/TexteArticle'
 import { contenuDuSite } from '../../../../site/contenu'
+import { DonneesStructurees, photoDePartage, unArticle } from '../../../../site/referencement'
 import { numeroDeCategorie } from '../../../../site/sections/Conseils'
 
 const A_LIRE_ENSUITE = 3
@@ -18,11 +19,19 @@ type Props = { params: Promise<{ slug: string }> }
 
 const lire = cache(async (slug: string) => (await contenuDuSite()).article(slug))
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(
+  { params }: Props,
+  parent: ResolvingMetadata,
+): Promise<Metadata> {
   const article = (await lire((await params).slug)) ?? notFound()
+  const partage = photoDePartage(article.couverture)
   return {
     title: article.seo?.titre || `${article.titre} — AC GYM`,
     description: article.seo?.description || article.extrait,
+    // Définir « openGraph » remplace tout celui du gabarit : on ne le fait que pour la photo.
+    ...(partage
+      ? { openGraph: { ...(await parent).openGraph, images: [partage] } as Metadata['openGraph'] }
+      : {}),
   }
 }
 
@@ -45,6 +54,7 @@ export default async function PageArticle({ params }: Props) {
 
   return (
     <>
+      <DonneesStructurees donnees={unArticle(article, process.env.URL_SITE || '')} />
       <article className="contenu pt-10 pb-14 md:pt-16 md:pb-20">
         <header className="max-w-4xl">
           <p>

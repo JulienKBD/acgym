@@ -6,6 +6,7 @@ import { HautDePage } from '../../../site/composants/HautDePage'
 import { Volt } from '../../../site/composants/Section'
 import { contenuDuSite } from '../../../site/contenu'
 import { lienAppel } from '../../../site/navigation'
+import { FicheDuClub } from '../../../site/sections/FicheDuClub'
 import { Final } from '../../../site/sections/Final'
 
 export const metadata: Metadata = {
@@ -116,6 +117,7 @@ export default async function Contact() {
       </div>
 
       <Final club={club} />
+      <FicheDuClub />
       <script type="module" src={manifeste.contact} defer />
     </>
   )

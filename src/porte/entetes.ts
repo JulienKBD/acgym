@@ -44,17 +44,20 @@ const csp = (regles: Record<string, string[]>) =>
 const AUCUN = ["'none'"]
 const NOUS = ["'self'"]
 const TURNSTILE = 'https://challenges.cloudflare.com'
+/** Cloudflare Web Analytics : des visites comptées sans cookie. */
+export const AUDIENCE = 'https://static.cloudflareinsights.com/beacon.min.js'
+const RELEVE_D_AUDIENCE = 'https://cloudflareinsights.com/cdn-cgi/rum'
 
 /** Pages publiques : aucun script en ligne, aucun style en ligne sans empreinte. */
 export const cspPage = (empreintesDesStyles: string[] = []) =>
   csp({
     'default-src': AUCUN,
-    'script-src': ["'self'", TURNSTILE],
+    'script-src': ["'self'", TURNSTILE, AUDIENCE],
     'style-src': ["'self'", ...empreintesDesStyles.map((empreinte) => `'sha256-${empreinte}'`)],
     'img-src': ["'self'", 'data:'],
     'font-src': NOUS,
     'media-src': NOUS,
-    'connect-src': NOUS,
+    'connect-src': ["'self'", RELEVE_D_AUDIENCE],
     'frame-src': [TURNSTILE],
     'manifest-src': NOUS,
     'object-src': AUCUN,

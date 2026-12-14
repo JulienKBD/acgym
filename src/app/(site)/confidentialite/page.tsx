@@ -61,9 +61,10 @@ export default async function Confidentialite() {
 
           <h2>Cookies et statistiques</h2>
           <p>
-            Aucun cookie de suivi, aucune publicité. On compte les clics sur quelques boutons, sans
-            savoir qui clique. Après une réservation, ton navigateur retient ton créneau pour te le
-            montrer, et l’oublie quand tu fermes l’onglet.
+            Aucun cookie de suivi, aucune publicité. On compte les pages vues, avec l’outil de
+            Cloudflare, et les clics sur quelques boutons, sans savoir qui tu es. Après une
+            réservation, ton navigateur retient ton créneau pour te le montrer, et l’oublie quand tu
+            fermes l’onglet.
           </p>
 
           <h2>Tes droits</h2>

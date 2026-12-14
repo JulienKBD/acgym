@@ -112,6 +112,10 @@ Après `notFound()`, Next.js n'envoie qu'une page vide, que son JavaScript rempl
 
 `/videos/<version>/<fichier>.mp4` lit directement R2, sans passer par Next.js : Safari ne lit pas une vidéo dont il ne peut pas demander un morceau. Rien ne se charge avant le clic. La limite de 25 Mo vient de la mémoire du Worker, qui reçoit le fichier en entier à l'envoi.
 
+### 16. Le référencement vient du contenu
+
+Le gabarit pose une fois l'adresse officielle et la photo de partage ; chaque page ajoute son titre. `src/site/referencement.tsx` décrit le club, les questions et les articles pour Google. La note Google n'y est pas : une entreprise n'a pas le droit d'y déclarer la sienne. `sitemap.xml` ne liste que les pages qui ont du contenu.
+
 ## Où trouver quoi
 
 | Dossier              | Contenu                                                                                          |

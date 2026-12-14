@@ -7,9 +7,9 @@ import { pathToFileURL } from 'node:url'
 
 const PROTECTIONS: Record<string, RegExp> = {
   'strict-transport-security': /^max-age=63072000; includeSubDomains; preload$/,
-  // Aucun script en ligne autorisé, aucun site tiers autre que Turnstile.
+  // Aucun script en ligne autorisé, aucun site tiers autre que Turnstile et la mesure d'audience de Cloudflare.
   'content-security-policy':
-    /script-src 'self' https:\/\/challenges\.cloudflare\.com;.*frame-ancestors 'none'/,
+    /script-src 'self' https:\/\/challenges\.cloudflare\.com https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js;.*frame-ancestors 'none'/,
   'x-content-type-options': /^nosniff$/,
   'referrer-policy': /^strict-origin-when-cross-origin$/,
   'permissions-policy': /camera=\(\).*microphone=\(\)/,

@@ -75,13 +75,22 @@ describe('pages publiques', () => {
   test('aucun script en ligne autorisé, et pas de « unsafe-inline » pour les styles non plus', async () => {
     const csp = directives(await demander(`${SITE}/formules`))
 
-    expect(csp['script-src']).toBe("'self' https://challenges.cloudflare.com")
+    expect(csp['script-src']).toBe(
+      "'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com/beacon.min.js",
+    )
+    expect(csp['connect-src']).toBe("'self' https://cloudflareinsights.com/cdn-cgi/rum")
     expect(csp['style-src']).toMatch(/^'self' 'sha256-[A-Za-z0-9+/]{43}='$/)
     expect(csp['default-src']).toBe("'none'")
     expect(csp['object-src']).toBe("'none'")
     expect(csp['base-uri']).toBe("'none'")
     expect(csp['form-action']).toBe("'self'")
     expect(csp['frame-ancestors']).toBe("'none'")
+  })
+
+  test('le script de mesure d’audience passe, celui de Next.js non', async () => {
+    const page = await (await demander(`${SITE}/formules`)).text()
+    expect(page).toContain('https://static.cloudflareinsights.com/beacon.min.js')
+    expect(page).not.toContain('/_next/static/chunks/')
   })
 
   test('une page inchangée n’est pas renvoyée (304)', async () => {
