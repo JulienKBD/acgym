@@ -94,6 +94,9 @@ export const JAMAIS_EN_CACHE = 'private, no-store'
 /** Sert à marquer toutes les pages publiques comme périmées, d'un coup (`src/cache.ts`). */
 export const ETIQUETTE_PAGES = 'site'
 
+/** Étiquette d'une photo ou d'une vidéo, pour l'effacer aussi chez Cloudflare quand le club la retire. */
+export const etiquetteDeFichier = (version: string) => `fichier-${version}`
+
 /** Dit aux pages que l'adresse se termine par « ?apercu=1 ». Seule la porte le pose. */
 export const EN_TETE_APERCU = 'x-apercu'
 

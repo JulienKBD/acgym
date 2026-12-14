@@ -1,11 +1,9 @@
+import { etiquetteDeFichier } from '../porte/entetes'
 import type { DemandeImage, Format } from './adresses'
 
 const QUALITE: Record<Format, number> = { avif: 55, webp: 75 }
 
 const dossierDesTailles = (fichier: string) => `tailles/${fichier}/`
-
-/** Étiquette de cache d'une photo, pour l'effacer aussi chez Cloudflare quand le club la retire. */
-export const etiquetteDePhoto = (version: string) => `photo-${version}`
 
 /**
  * Sert une photo à la taille demandée. La première fois, Cloudflare Images la réduit et on range le
@@ -25,7 +23,7 @@ export async function servirImage(
       headers: {
         'Content-Type': contentType,
         'Cache-Control': 'public, max-age=31536000, immutable',
-        'Cache-Tag': etiquetteDePhoto(version),
+        'Cache-Tag': etiquetteDeFichier(version),
       },
     })
 

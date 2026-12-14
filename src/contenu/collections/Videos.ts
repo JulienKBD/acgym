@@ -1,4 +1,5 @@
 import { APIError, type CollectionConfig } from 'payload'
+import { cacheDuSite } from '../../cache'
 import { nomPropre } from '../../images/adresses'
 import { direction, masqueSauf } from '../acces'
 import { versionDuFichier } from '../version'
@@ -48,5 +49,12 @@ export const Videos: CollectionConfig = {
       },
     ],
     beforeChange: [versionDuFichier.calculer],
+    afterChange: [
+      async ({ doc, previousDoc }) => {
+        if (!previousDoc?.version || previousDoc.version === doc.version) return
+        await cacheDuSite.effacerFichier(previousDoc.version)
+      },
+    ],
+    afterDelete: [({ doc }) => cacheDuSite.effacerFichier(doc.version)],
   },
 }

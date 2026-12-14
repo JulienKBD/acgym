@@ -43,6 +43,8 @@ test('entière : lisible un an sans la redemander', async () => {
     'cache-control': 'public, max-age=31536000, immutable',
     'x-content-type-options': 'nosniff',
   })
+  // Permet de l'effacer du cache quand le club la retire.
+  expect(reponse.headers.get('Cache-Tag')).toBe(`fichier-${version}`)
   expect(await reponse.text()).toBe('0123456789')
 })
 

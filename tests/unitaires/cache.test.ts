@@ -48,7 +48,7 @@ describe('un cache qui refuse n’empêche jamais d’enregistrer, mais laisse u
     dansLeWorkerAvec({ invalidate: refuser, purge: refuser })
 
     await cacheDuSite.perimerPages()
-    await cacheDuSite.effacerPhoto('0123456789ab')
+    await cacheDuSite.effacerFichier('0123456789ab')
     expect(journal).toHaveBeenCalledTimes(2)
     expect(String(journal.mock.calls[0])).toContain('Trop')
   })

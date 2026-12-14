@@ -1,3 +1,5 @@
+import { etiquetteDeFichier } from './entetes'
+
 /** Adresses des vidéos : /videos/<version>/<fichier>.mp4, la version étant liée au contenu. */
 const ADRESSE = /^\/videos\/([0-9a-f]{12})\/([a-z0-9][a-z0-9-]*\.mp4)$/
 
@@ -14,6 +16,7 @@ export async function servirVideo(requete: Request, url: URL, R2: R2Bucket): Pro
     'Content-Type': 'video/mp4',
     'Accept-Ranges': 'bytes',
     'Cache-Control': 'public, max-age=31536000, immutable',
+    'Cache-Tag': etiquetteDeFichier(version),
   }
   const morceau = lireMorceau(requete.headers.get('Range'), size)
   if (morceau === 'impossible') {

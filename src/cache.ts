@@ -1,7 +1,6 @@
 import { getCloudflareContext } from '@opennextjs/cloudflare'
-import { etiquetteDePhoto } from './images/servir'
 import { dansLeWorker } from './liaisons'
-import { ETIQUETTE_PAGES } from './porte/entetes'
+import { ETIQUETTE_PAGES, etiquetteDeFichier } from './porte/entetes'
 
 /**
  * Parle au cache de Cloudflare placé devant le Worker. Il n'existe ni en local, ni dans les tests.
@@ -31,9 +30,9 @@ export const cacheDuSite = {
       cache.invalidate({ tags: [ETIQUETTE_PAGES] }),
     ),
 
-  /** Retire une photo de tous les serveurs de Cloudflare. */
-  effacerPhoto: (version: string) =>
-    prevenirLeCache('Photo restée en cache', (cache) =>
-      cache.purge({ tags: [etiquetteDePhoto(version)] }),
+  /** Retire une photo ou une vidéo de tous les serveurs de Cloudflare. */
+  effacerFichier: (version: string) =>
+    prevenirLeCache('Fichier resté en cache', (cache) =>
+      cache.purge({ tags: [etiquetteDeFichier(version)] }),
     ),
 }

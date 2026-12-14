@@ -50,7 +50,7 @@ test('première demande : image réduite, convertie, gardée un an, et rangée p
   expect(reponse.status).toBe(200)
   expect(reponse.headers.get('Content-Type')).toBe('image/webp')
   expect(reponse.headers.get('Cache-Control')).toBe('public, max-age=31536000, immutable')
-  expect(reponse.headers.get('Cache-Tag')).toBe(`photo-${paysage.version}`)
+  expect(reponse.headers.get('Cache-Tag')).toBe(`fichier-${paysage.version}`)
   expect(reponse.headers.get('Test-Format')).toBe('image/webp')
   expect(reponse.headers.get('Test-Largeur')).toBe('320')
   expect(await rangees()).toEqual([`tailles/paysage.jpg/${paysage.version}/320.webp`])

@@ -76,13 +76,13 @@ export const creerMedias = (R2: R2Bucket): CollectionConfig => ({
       async ({ doc, previousDoc }) => {
         if (!previousDoc?.version || previousDoc.version === doc.version) return
         await effacerTailles(R2, previousDoc.filename)
-        await cacheDuSite.effacerPhoto(previousDoc.version)
+        await cacheDuSite.effacerFichier(previousDoc.version)
       },
     ],
     afterDelete: [
       async ({ doc }) => {
         await effacerTailles(R2, doc.filename)
-        await cacheDuSite.effacerPhoto(doc.version)
+        await cacheDuSite.effacerFichier(doc.version)
       },
     ],
   },
