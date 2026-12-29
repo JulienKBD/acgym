@@ -2,7 +2,7 @@ import type { Formule } from '../../payload-types'
 import { Bouton, BoutonEssai } from '../composants/Bouton'
 import { Icone } from '../composants/Icones'
 import { Prix } from '../composants/Prix'
-import { Section, Volt } from '../composants/Section'
+import { Section, Bronze } from '../composants/Section'
 
 /** La formule que le club met en avant en grand, les autres en lignes. */
 export function ApercuFormules({ formules }: { formules: Formule[] }) {
@@ -15,7 +15,7 @@ export function ApercuFormules({ formules }: { formules: Formule[] }) {
       id="formules"
       titre={
         <>
-          Les <Volt>formules</Volt>
+          Les <Bronze>formules</Bronze>
         </>
       }
     >

@@ -2,7 +2,7 @@ import { heuresAllumees, type Ouverture } from '../../lib/ouverture'
 
 /**
  * Les néons du plafond du club, un par heure de la journée, allumés quand c'est ouvert.
- * `src/navigateur/site.ts` allume en volt celui de l'heure qu'il est. Un texte dit la même chose à
+ * `src/navigateur/site.ts` allume en bronze celui de l'heure qu'il est. Un texte dit la même chose à
  * côté : les lecteurs d'écran ignorent le dessin.
  *
  * `suppressHydrationWarning` marque ce que ce script modifie. Sans lui, React, présent seulement en

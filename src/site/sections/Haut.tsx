@@ -4,7 +4,7 @@ import { Bouton, BoutonEssai } from '../composants/Bouton'
 import { HeuresDuClub } from '../composants/HeuresDuClub'
 import { Etoile } from '../composants/Icones'
 import { estAffichable, Photo } from '../composants/Photo'
-import { Volt } from '../composants/Section'
+import { Bronze } from '../composants/Section'
 
 type Club = Partial<InfosClub>
 type Props = { accueil: Partial<Accueil>; club: Club; ouverture: Ouverture }
@@ -57,7 +57,7 @@ export function Haut({ accueil, club, ouverture }: Props) {
               <>
                 {' '}
                 <span className="block">
-                  <Volt>{titreAccent}</Volt>
+                  <Bronze>{titreAccent}</Bronze>
                 </span>
               </>
             )}

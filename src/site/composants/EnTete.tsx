@@ -4,7 +4,7 @@ import { Icone } from './Icones'
 import { Monogramme } from './Logo'
 
 export const EnTete = ({ pages }: { pages: PageDuMenu[] }) => (
-  <header className="bg-nuit md:sticky md:top-0 md:z-20 md:border-b md:border-trait">
+  <header className="relative z-30 bg-nuit md:sticky md:top-0 md:border-b md:border-trait">
     <div className="contenu flex h-16 items-center gap-6 md:h-20 lg:gap-10">
       <a href="/" aria-label="AC GYM, accueil" className="rounded-bouton py-2">
         <Monogramme className="h-8 w-auto md:h-9" />

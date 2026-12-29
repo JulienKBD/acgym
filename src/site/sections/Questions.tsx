@@ -1,7 +1,7 @@
 import type { Question } from '../../payload-types'
 import { BoutonEssai } from '../composants/Bouton'
 import { Icone } from '../composants/Icones'
-import { Volt } from '../composants/Section'
+import { Bronze } from '../composants/Section'
 import { DonneesStructurees, lesQuestions } from '../referencement'
 
 /** Le titre reste à gauche, les questions défilent à droite. */
@@ -17,7 +17,7 @@ export const Questions = ({
     <DonneesStructurees donnees={lesQuestions(questions)} />
     <div className="contenu grid gap-x-16 gap-y-8 lg:grid-cols-[1fr_1.4fr]">
       <h2 id="titre-questions" className="text-grand">
-        Tes <Volt>questions</Volt>
+        Tes <Bronze>questions</Bronze>
       </h2>
       <div>
         <div className="border-b border-trait">

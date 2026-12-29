@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { HautDePage } from '../../../site/composants/HautDePage'
-import { Volt } from '../../../site/composants/Section'
+import { Bronze } from '../../../site/composants/Section'
 import { contenuDuSite } from '../../../site/contenu'
 import { adresseDuClub, lienAppel } from '../../../site/navigation'
 
@@ -21,7 +21,7 @@ export default async function Confidentialite() {
       <HautDePage
         titre={
           <>
-            Tes données, tes <Volt>droits</Volt>
+            Tes données, tes <Bronze>droits</Bronze>
           </>
         }
         intro="On garde le minimum, on ne le vend à personne, et le site n’a pas de cookie publicitaire."

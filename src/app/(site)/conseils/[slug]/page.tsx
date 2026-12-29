@@ -7,7 +7,7 @@ import { BoutonEssai } from '../../../../site/composants/Bouton'
 import { CarteArticle } from '../../../../site/composants/CarteArticle'
 import { HeuresDuClub } from '../../../../site/composants/HeuresDuClub'
 import { estAffichable, Photo } from '../../../../site/composants/Photo'
-import { Section, Volt } from '../../../../site/composants/Section'
+import { Section, Bronze } from '../../../../site/composants/Section'
 import { TexteArticle } from '../../../../site/composants/TexteArticle'
 import { contenuDuSite } from '../../../../site/contenu'
 import { DonneesStructurees, photoDePartage, unArticle } from '../../../../site/referencement'
@@ -91,7 +91,7 @@ export default async function PageArticle({ params }: Props) {
         className="border-t border-trait"
         titre={
           <>
-            Passe à la <Volt>pratique</Volt>
+            Passe à la <Bronze>pratique</Bronze>
           </>
         }
         intro="Ta première séance à AC GYM est gratuite. Tu choisis ton créneau, il est confirmé tout de suite."

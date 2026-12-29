@@ -5,7 +5,7 @@ const STYLE = `
 :root{color-scheme:dark}
 body{margin:0;min-height:100vh;display:grid;place-content:center;gap:1rem;padding:1.5rem;
 background:#0a0a0b;color:#f5f5f4;font:1.125rem/1.6 system-ui,sans-serif;max-width:40rem;margin-inline:auto}
-h1{margin:0;font-size:2rem;line-height:1.1}p{margin:0;color:#a1a1aa}a{color:#d4ff3a}
+h1{margin:0;font-size:2rem;line-height:1.1}p{margin:0;color:#a1a1aa}a{color:#c2804a}
 `
 
 /** Page affichée quand Next.js ne peut pas répondre. Elle ne dépend ni de la base, ni du site. */

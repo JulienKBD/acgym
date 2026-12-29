@@ -6,7 +6,7 @@ import { BoutonEssai } from '../../../site/composants/Bouton'
 import { HautDePage } from '../../../site/composants/HautDePage'
 import { Icone } from '../../../site/composants/Icones'
 import { estAffichable, Photo } from '../../../site/composants/Photo'
-import { Section, Volt } from '../../../site/composants/Section'
+import { Section, Bronze } from '../../../site/composants/Section'
 import { contenuDuSite } from '../../../site/contenu'
 import { Equipe } from '../../../site/sections/Equipe'
 import { Essayer } from '../../../site/sections/Essayer'
@@ -34,7 +34,7 @@ export default async function Salle() {
       <HautDePage
         titre={
           <>
-            La <Volt>salle</Volt>
+            La <Bronze>salle</Bronze>
           </>
         }
         intro={salle.presentation}
@@ -84,7 +84,7 @@ export default async function Salle() {
             <Photo photo={salle.affiche} tailles="(min-width: 1408px) 80rem, 100vw" decor />
             <span className="fondu-bas absolute inset-0 z-10" />
             <span className="sur-photo absolute inset-x-0 bottom-0 z-20 flex items-center gap-4 p-5 text-lg font-semibold md:p-8">
-              <span className="grid size-16 shrink-0 place-items-center rounded-full bg-volt text-nuit">
+              <span className="grid size-16 shrink-0 place-items-center rounded-full fond-bronze border">
                 <Icone nom="lecture" className="size-8" />
               </span>
               <span>
@@ -101,7 +101,7 @@ export default async function Salle() {
           id="galerie"
           titre={
             <>
-              En <Volt>images</Volt>
+              En <Bronze>images</Bronze>
             </>
           }
         >

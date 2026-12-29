@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { BoutonEssai } from '../../../site/composants/Bouton'
 import { HautDePage } from '../../../site/composants/HautDePage'
-import { Volt } from '../../../site/composants/Section'
+import { Bronze } from '../../../site/composants/Section'
 import { contenuDuSite } from '../../../site/contenu'
 
 export const metadata: Metadata = { title: 'Page introuvable — AC GYM' }
@@ -14,7 +14,7 @@ export default async function Introuvable() {
       <HautDePage
         titre={
           <>
-            Pas de <Volt>page</Volt> ici
+            Pas de <Bronze>page</Bronze> ici
           </>
         }
         intro="Elle a changé d’adresse, ou n’a jamais existé. La salle, elle, n’a pas bougé."

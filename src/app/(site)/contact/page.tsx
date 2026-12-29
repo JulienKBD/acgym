@@ -3,7 +3,7 @@ import { resumerHoraires } from '../../../lib/ouverture'
 import manifeste from '../../../navigateur/manifeste.json'
 import { Champ, Formulaire } from '../../../site/composants/Formulaire'
 import { HautDePage } from '../../../site/composants/HautDePage'
-import { Volt } from '../../../site/composants/Section'
+import { Bronze } from '../../../site/composants/Section'
 import { contenuDuSite } from '../../../site/contenu'
 import { lienAppel } from '../../../site/navigation'
 import { FicheDuClub } from '../../../site/sections/FicheDuClub'
@@ -25,7 +25,7 @@ export default async function Contact() {
       <HautDePage
         titre={
           <>
-            Une <Volt>question</Volt> ?
+            Une <Bronze>question</Bronze> ?
           </>
         }
         intro="Appelle-nous, ou écris-nous : on te répond par email ou par téléphone."

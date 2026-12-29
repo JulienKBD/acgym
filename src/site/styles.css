@@ -2,7 +2,7 @@
 @source './';
 @source '../app/(site)';
 
-/* Cahier des charges, section 4. Le volt veut dire « agis ici » ou « maintenant », et rien d'autre. */
+/* Cahier des charges, section 4. Le bronze veut dire « agis ici » ou « maintenant », et rien d'autre. */
 @theme {
   --color-*: initial;
   --color-nuit: #0a0a0b;
@@ -10,7 +10,7 @@
   --color-trait: #26262a;
   --color-clair: #f5f5f4;
   --color-discret: #a1a1aa;
-  --color-volt: #d4ff3a;
+  --color-bronze: #c2804a;
 
   --font-*: initial;
   --font-titre: var(--police-titre), 'Arial Narrow', sans-serif;
@@ -77,12 +77,12 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-volt);
+    outline: 3px solid var(--color-bronze);
     outline-offset: 3px;
   }
 
   ::selection {
-    background: var(--color-volt);
+    background: var(--color-bronze);
     color: var(--color-nuit);
   }
 
@@ -129,7 +129,7 @@
   }
 
   [aria-current] {
-    text-decoration: underline var(--color-volt);
+    text-decoration: underline var(--color-bronze);
     text-decoration-thickness: 2px;
     text-underline-offset: 0.4em;
   }
@@ -232,17 +232,71 @@
     }
   }
 
-  .bouton-principal {
-    background: var(--color-volt);
+  /*
+   * Le bronze en relief : un reflet clair en haut, une arête sombre en bas, comme une pièce de métal
+   * poli. Le noir du texte reste lisible partout (contraste de 5,6 au plus sombre).
+   */
+  .bouton-principal,
+  .fond-bronze {
+    border-color: #7a4a24;
+    background-color: var(--color-bronze);
+    background-image: linear-gradient(180deg, #f0c892 0%, #d6995f 34%, #bb7c45 62%, #cf9259 100%);
     color: var(--color-nuit);
+    text-shadow: 0 1px 0 rgb(255 228 196 / 0.45);
+    box-shadow:
+      inset 0 1px 0 rgb(255 240 218 / 0.8),
+      inset 0 -2px 0 rgb(74 40 14 / 0.35),
+      0 2px 0 #4f2d13,
+      0 10px 24px -10px rgb(194 128 74 / 0.7);
+    transition:
+      filter 150ms,
+      box-shadow 150ms,
+      transform 150ms;
 
     &:hover {
-      background: #e6ff8a;
+      filter: brightness(1.08) saturate(1.05);
     }
 
-    /* Un cadre volt ne se verrait pas autour d'un bouton volt. */
+    &:active {
+      box-shadow:
+        inset 0 2px 4px rgb(74 40 14 / 0.45),
+        0 1px 0 #4f2d13;
+    }
+
+    /* Un cadre bronze ne se verrait pas autour d’un bouton bronze. */
     &:focus-visible {
       outline-color: var(--color-clair);
+    }
+  }
+
+  /* Le mot qui compte dans un titre, en bronze poli : des reflets et une arête sombre en dessous. */
+  .metal {
+    color: var(--color-bronze);
+
+    @supports (background-clip: text) or (-webkit-background-clip: text) {
+      background-image: linear-gradient(
+        172deg,
+        #f8d9ae 0%,
+        #e1a66d 24%,
+        #c0814a 46%,
+        #95603a 52%,
+        #c88a52 60%,
+        #ecb780 80%,
+        #b8783f 100%
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+      /* Sans ça, l'ombre du texte passerait devant le métal. */
+      text-shadow: none;
+      filter: drop-shadow(0 2px 0 #4a2a12);
+    }
+
+    @media (forced-colors: active) {
+      color: CanvasText;
+      filter: none;
     }
   }
 
@@ -322,7 +376,7 @@
     }
 
     & input:focus-visible + span {
-      outline: 3px solid var(--color-volt);
+      outline: 3px solid var(--color-bronze);
       outline-offset: 3px;
     }
 
@@ -340,7 +394,7 @@
     display: none;
   }
 
-  /* Un néon par heure, allumé quand le club est ouvert. En volt : maintenant. */
+  /* Un néon par heure, allumé quand le club est ouvert. En bronze : maintenant. */
   .tubes {
     display: grid;
     grid-template-columns: repeat(24, minmax(0, 1fr));
@@ -365,8 +419,8 @@
     }
 
     & > [data-maintenant]::before {
-      background: var(--color-volt);
-      box-shadow: 0 0 20px rgb(212 255 58 / 0.6);
+      background: linear-gradient(180deg, #f0c892, var(--color-bronze) 55%, #8e5a2e);
+      box-shadow: 0 0 20px rgb(194 128 74 / 0.65);
     }
 
     & small {
@@ -397,6 +451,8 @@
   /* Photos en noir et blanc contrasté, avec un grain léger. */
   .photo-club {
     position: relative;
+    /* Ce qui est posé sur la photo ne passe jamais devant l'en-tête ni le menu. */
+    isolation: isolate;
     overflow: hidden;
     background: var(--color-surface);
 
@@ -455,10 +511,10 @@
     height: 1rem;
     translate: -50% -50%;
     border-radius: 99px;
-    background: var(--color-volt);
+    background: radial-gradient(circle at 35% 30%, #f8d9ae, var(--color-bronze) 55%, #7a4a24);
     box-shadow:
-      0 0 0 6px rgb(212 255 58 / 0.22),
-      0 0 40px 8px rgb(212 255 58 / 0.45);
+      0 0 0 6px rgb(194 128 74 / 0.25),
+      0 0 40px 8px rgb(194 128 74 / 0.45);
   }
 
   /* Bande à faire défiler d'une carte à l'autre. */

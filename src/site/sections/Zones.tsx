@@ -1,7 +1,7 @@
 import type { LaSalle } from '../../payload-types'
 import { BoutonEssai } from '../composants/Bouton'
 import { estAffichable, Photo } from '../composants/Photo'
-import { Section, Volt } from '../composants/Section'
+import { Section, Bronze } from '../composants/Section'
 
 const SUR_L_ACCUEIL = 3
 
@@ -15,7 +15,7 @@ export function Zones({ zones }: { zones: NonNullable<LaSalle['zones']> }) {
       id="zones"
       titre={
         <>
-          Choisis ta <Volt>zone</Volt>
+          Choisis ta <Bronze>zone</Bronze>
         </>
       }
     >

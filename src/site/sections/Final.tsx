@@ -1,7 +1,7 @@
 import type { InfosClub } from '../../payload-types'
 import { Bouton, BoutonEssai } from '../composants/Bouton'
 import { Icone } from '../composants/Icones'
-import { Volt } from '../composants/Section'
+import { Bronze } from '../composants/Section'
 import { adresseDuClub, lienItineraire, lienWaze } from '../navigation'
 
 /** Le point au centre de `public/plan.svg`. */
@@ -49,11 +49,11 @@ export function Final({ club }: { club: Partial<InfosClub> }) {
             Viens quand
           </span>{' '}
           <span className="block">
-            <Volt>
+            <Bronze>
               <span data-final-fin suppressHydrationWarning>
                 tu veux.
               </span>
-            </Volt>
+            </Bronze>
           </span>
         </h2>
         {adresse && (

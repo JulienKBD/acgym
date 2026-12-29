@@ -18,7 +18,7 @@ export function BarreMobile({ club }: { club: Partial<InfosClub> }) {
         href="/essai"
         data-clic="essai"
         data-emplacement="barre-mobile"
-        className={`${bouton} bg-volt text-nuit focus-visible:outline-clair`}
+        className={`${bouton} fond-bronze border focus-visible:outline-clair`}
       >
         Essai
       </a>

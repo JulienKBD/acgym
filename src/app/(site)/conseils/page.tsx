@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { preparerOuverture } from '../../../lib/ouverture'
 import { HautDePage } from '../../../site/composants/HautDePage'
-import { Volt } from '../../../site/composants/Section'
+import { Bronze } from '../../../site/composants/Section'
 import { contenuDuSite } from '../../../site/contenu'
 import { categoriesRemplies, Conseils } from '../../../site/sections/Conseils'
 import { Essayer } from '../../../site/sections/Essayer'
@@ -25,7 +25,7 @@ export default async function PageConseils() {
       <HautDePage
         titre={
           <>
-            Les <Volt>conseils</Volt> du club
+            Les <Bronze>conseils</Bronze> du club
           </>
         }
         intro={articles.length === 0 ? 'Les premiers articles arrivent bientôt.' : undefined}

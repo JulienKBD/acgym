@@ -1,13 +1,13 @@
 import type { Accueil } from '../../payload-types'
 import { BoutonEssai } from '../composants/Bouton'
-import { Section, Volt } from '../composants/Section'
+import { Section, Bronze } from '../composants/Section'
 
 export const Etapes = ({ etapes }: { etapes: NonNullable<Accueil['etapes']> }) => (
   <Section
     id="comment"
     titre={
       <>
-        Comment ça <Volt>marche</Volt>
+        Comment ça <Bronze>marche</Bronze>
       </>
     }
   >

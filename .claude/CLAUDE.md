@@ -107,7 +107,7 @@ Inspirations : warriorbabe.com (titres massifs, condensés, en majuscules, mot-c
 **Tokens**
 - Fond `#0A0A0B` · Surface `#141416` · Bordure `#26262A`
 - Texte `#F5F5F4` · Texte secondaire `#A1A1AA` (contrôler le contraste AA)
-- **Accent unique « volt » `#D4FF3A`** (texte noir sur fond accent). À utiliser pour les CTA et pour un mot-clé par titre, jamais en aplat de grande surface.
+- **Accent unique « bronze » `#C2804A`**, en relief métallique (dégradé et arête sombre ; texte noir sur fond accent). À utiliser pour les CTA et pour un mot-clé par titre, jamais en aplat de grande surface.
 - Titres : **Anton**, en majuscules, interlignage serré, très gros (clamp jusqu'à ~88 px desktop / ~44 px mobile)
 - Texte courant : **Inter**
 - Polices auto-hébergées via `next/font`, en sous-ensemble latin, avec `font-display: swap`

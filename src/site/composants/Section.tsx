@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 
 /** Le mot qui compte dans un titre. Un seul par titre. */
-export const Volt = ({ children }: { children: ReactNode }) => (
-  <span className="text-volt">{children}</span>
+export const Bronze = ({ children }: { children: ReactNode }) => (
+  <span className="metal">{children}</span>
 )
 
 type Props = {

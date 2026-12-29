@@ -1,7 +1,7 @@
 import type { Avis } from '../../payload-types'
 import { BoutonEssai } from '../composants/Bouton'
 import { CarteAvis } from '../composants/CarteAvis'
-import { Section, Volt } from '../composants/Section'
+import { Section, Bronze } from '../composants/Section'
 
 /** Une bande à faire défiler, sans script. */
 export const AvisDesMembres = ({ avis }: { avis: Avis[] }) => (
@@ -9,7 +9,7 @@ export const AvisDesMembres = ({ avis }: { avis: Avis[] }) => (
     id="avis"
     titre={
       <>
-        Ils <Volt>s’entraînent</Volt> ici
+        Ils <Bronze>s’entraînent</Bronze> ici
       </>
     }
   >

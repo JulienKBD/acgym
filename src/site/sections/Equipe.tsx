@@ -1,14 +1,14 @@
 import type { Coach } from '../../payload-types'
 import { BoutonEssai } from '../composants/Bouton'
 import { estAffichable, Photo } from '../composants/Photo'
-import { Section, Volt } from '../composants/Section'
+import { Section, Bronze } from '../composants/Section'
 
 export const Equipe = ({ coachs }: { coachs: Coach[] }) => (
   <Section
     id="equipe"
     titre={
       <>
-        L’<Volt>équipe</Volt>
+        L’<Bronze>équipe</Bronze>
       </>
     }
   >

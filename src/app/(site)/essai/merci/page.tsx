@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import manifeste from '../../../../navigateur/manifeste.json'
 import { Bouton } from '../../../../site/composants/Bouton'
 import { HautDePage } from '../../../../site/composants/HautDePage'
-import { Volt } from '../../../../site/composants/Section'
+import { Bronze } from '../../../../site/composants/Section'
 import { contenuDuSite } from '../../../../site/contenu'
 import { adresseDuClub, lienAppel, lienItineraire } from '../../../../site/navigation'
 
@@ -28,7 +28,7 @@ export default async function Merci() {
       <HautDePage
         titre={
           <>
-            C’est <Volt>réservé.</Volt>
+            C’est <Bronze>réservé.</Bronze>
           </>
         }
         intro="Ta place t’attend. Rien d’autre à faire."

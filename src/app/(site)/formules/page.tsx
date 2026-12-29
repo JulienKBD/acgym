@@ -6,7 +6,7 @@ import { BoutonEssai } from '../../../site/composants/Bouton'
 import { CarteAvis } from '../../../site/composants/CarteAvis'
 import { CarteFormule } from '../../../site/composants/CarteFormule'
 import { HautDePage } from '../../../site/composants/HautDePage'
-import { Section, Volt } from '../../../site/composants/Section'
+import { Section, Bronze } from '../../../site/composants/Section'
 import { contenuDuSite } from '../../../site/contenu'
 import { Essayer } from '../../../site/sections/Essayer'
 import { Questions } from '../../../site/sections/Questions'
@@ -67,7 +67,7 @@ export default async function Formules() {
       <HautDePage
         titre={
           <>
-            Des prix <Volt>clairs.</Volt>
+            Des prix <Bronze>clairs.</Bronze>
           </>
         }
         intro="Tu commences par un essai gratuit. Ensuite, tu choisis."
@@ -124,7 +124,7 @@ export default async function Formules() {
             </p>
             <div>
               <h2 className="text-moyen">
-                par mois avec un <Volt>parrain</Volt>
+                par mois avec un <Bronze>parrain</Bronze>
               </h2>
               <p className="mt-2 max-w-xl text-lg text-discret">
                 Un membre du club te parraine ? Ta formule {nom} passe de {formaterPrix(prix)} à{' '}
@@ -143,7 +143,7 @@ export default async function Formules() {
           id="passage"
           titre={
             <>
-              Juste de <Volt>passage</Volt> ?
+              Juste de <Bronze>passage</Bronze> ?
             </>
           }
           intro="Une séance ou une semaine, sans abonnement."

@@ -6,7 +6,7 @@ import { CarteAvis } from '../../../site/composants/CarteAvis'
 import { Champ, Erreur, Formulaire } from '../../../site/composants/Formulaire'
 import { HautDePage } from '../../../site/composants/HautDePage'
 import { Icone } from '../../../site/composants/Icones'
-import { Volt } from '../../../site/composants/Section'
+import { Bronze } from '../../../site/composants/Section'
 import { contenuDuSite } from '../../../site/contenu'
 import { adresseDuClub, lienAppel } from '../../../site/navigation'
 import { Questions } from '../../../site/sections/Questions'
@@ -36,7 +36,7 @@ export default async function Essai() {
       <HautDePage
         titre={
           <>
-            Ton essai <Volt>gratuit</Volt>
+            Ton essai <Bronze>gratuit</Bronze>
           </>
         }
         intro="Sans engagement. Choisis ton créneau, il est confirmé tout de suite."
@@ -140,7 +140,7 @@ export default async function Essai() {
                   name="consentement"
                   required
                   aria-describedby="erreur-consentement"
-                  className="mt-0.5 size-6 shrink-0 accent-volt"
+                  className="mt-0.5 size-6 shrink-0 accent-bronze"
                 />
                 <span>
                   J’accepte que le club garde ces informations pour organiser ma séance et me

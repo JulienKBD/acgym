@@ -5,7 +5,7 @@ import { afficherDate, afficherHeure, jourReunion } from '../../../lib/temps'
 import manifeste from '../../../navigateur/manifeste.json'
 import type { Cours, TypeCours } from '../../../payload-types'
 import { HautDePage } from '../../../site/composants/HautDePage'
-import { Volt } from '../../../site/composants/Section'
+import { Bronze } from '../../../site/composants/Section'
 import { contenuDuSite } from '../../../site/contenu'
 import { Essayer } from '../../../site/sections/Essayer'
 
@@ -40,7 +40,7 @@ export default async function Planning() {
       <HautDePage
         titre={
           <>
-            Les cours de la <Volt>semaine</Volt>
+            Les cours de la <Bronze>semaine</Bronze>
           </>
         }
         intro={
@@ -120,7 +120,7 @@ export default async function Planning() {
                   <span
                     data-aujourdhui
                     hidden={!aujourdhui}
-                    className="block font-texte text-sm font-semibold text-volt normal-case lg:absolute lg:top-0"
+                    className="block font-texte text-sm font-semibold text-bronze normal-case lg:absolute lg:top-0"
                   >
                     Aujourd’hui
                   </span>
