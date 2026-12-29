@@ -33,7 +33,7 @@
     "verifier": "pnpm types && pnpm lint && pnpm format && pnpm test"
   },
   "dependencies": {
-    "@opennextjs/cloudflare": "1.21.0",
+    "@opennextjs/cloudflare": "1.21.2",
     "@payloadcms/db-d1-sqlite": "3.96.0",
     "@payloadcms/next": "3.96.0",
     "@payloadcms/richtext-lexical": "3.96.0",
@@ -65,6 +65,6 @@
     "tsx": "4.23.16",
     "typescript": "5.7.3",
     "vitest": "5.1.2",
-    "wrangler": "4.173.1"
+    "wrangler": "4.177.0"
   }
 }
